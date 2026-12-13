@@ -4,8 +4,8 @@
 تم نقل بيانات المشروع والكتالوجات. اتصالات مساحة العمل السابقة لا تنطبق بعد النقل إلى مساحة العمل الجديدة.
 
 ## New workspace connections
-- [ ] Connect GitHub API in the new workspace.
-- [ ] Connect n8n in the new workspace without activating workflows or sending messages.
+- [x] Connect GitHub API in the new workspace.
+- [ ] Connect n8n in the new workspace: connection card declined; awaiting user authorization. Do not activate workflows or send messages.
 
 ## بانتظار معلومات أو إجراء المستخدم
 - تصدير حسابات المستخدمين الأصلية مع البريد الإلكتروني ومعرف الحساب لإتمام ترحيل الهوية الآمن.
