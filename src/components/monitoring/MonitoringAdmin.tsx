@@ -9,7 +9,6 @@ import { BRANDS, type Brand } from "@/lib/telemetry/types";
 import { useBackLayer } from "@/lib/use-back-layer";
 import { StationCustomerLink } from "./StationCustomerLink";
 import { StationView } from "./station/StationView";
-import { measuredTotal } from "./station/station-analytics";
 
 import { stationText } from "./station/station-units";
 import actesDefault from "@/assets/actes-station-default.png.asset.json";
@@ -52,7 +51,6 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   const label: Record<Filter, string> = { all: "الكل", ok: "تعمل", alert: "تنبيه", offline: "غير متصلة" };
   const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && (brandF === null || s.brand === brandF) && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => (a.customer_name || a.customer_phone || a.station_id).trim().localeCompare((b.customer_name || b.customer_phone || b.station_id).trim(), "ar", { numeric: true, sensitivity: "base" }));
   const bs = (d?.systems ?? []).filter((s) => brandF === null || s.brand === brandF);
-  const totalDay = measuredTotal(bs.map(s => d?.latest.find(r => r.system_id === s.id)?.day_pv_kwh));
   const value = stationText;
   const sel = d?.systems.find((s) => s.id === open);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
@@ -62,9 +60,8 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
       {(["solis", "deye"] as Brand[]).map((b) => { const n = (d?.systems ?? []).filter((s) => s.brand === b).length; return <Button variant="outline" key={b} type="button" aria-label={b === "solis" ? "Solis" : "Deye"} aria-pressed={brandF === b} onClick={() => { setBrandF(b); setFilter("all"); }} className={`station-${b} station-brand-filter h-9 min-w-0 gap-1.5 rounded-xl border-2 px-2 text-sm font-bold`}><span dir="ltr">{b === "solis" ? "Solis" : "Deye"}</span><span className="station-brand-count rounded-full px-1.5 text-xs">{n}</span></Button>; })}
     </div>
     <Input aria-label="بحث" placeholder={readOnly ? "بحث باسم المحطة" : "بحث باسم المحطة أو الجوال"} value={search} onChange={(e) => setSearch(e.target.value)} />
-    {d && <div className="grid grid-cols-5 gap-1.5 text-center">
+    {d && <div className="grid grid-cols-4 gap-1.5 text-center">
       {([["المحطات", bs.length, "all"], ["تعمل", bs.filter((s) => stateOf(s.id, s.last_seen_at) === "ok").length, "ok"], ["تنبيه", bs.filter((s) => stateOf(s.id, s.last_seen_at) === "alert").length, "alert"], ["متوقفة", bs.filter((s) => stateOf(s.id, s.last_seen_at) === "offline").length, "offline"]] as const).map(([l, n, k]) => <Button key={k} variant="outline" type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`grid h-auto gap-0 rounded-xl px-1 py-1 ${k === "ok" ? "station-working border-s-green/30" : filter === k ? "border-primary" : "border-border"}`}><span className={`text-[10px] font-normal ${k === "ok" ? "" : "text-muted-foreground"}`}>{l}</span><b className="text-xs">{n}</b></Button>)}
-      <div className="min-w-0 rounded-xl border border-border px-1 py-1.5"><p className="text-[11px] text-muted-foreground">إنتاج اليوم</p><b className="block break-words text-xs" dir="ltr">{value(totalDay, "kWh")}</b></div>
     </div>}
     {syncMsg && <p role="status" className="text-sm">{syncMsg}</p>}
     {q.isLoading ? <p role="status" className="text-sm text-muted-foreground">جارٍ التحميل...</p> : q.isError ? <p role="alert" className="text-sm text-destructive">تعذر التحميل</p>
