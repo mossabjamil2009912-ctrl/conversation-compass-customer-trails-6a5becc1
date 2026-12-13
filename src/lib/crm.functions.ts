@@ -151,7 +151,7 @@ export const sendMessage = createServerFn({ method: "POST" })
     const { data: c, error } = await supabaseAdmin.from("customers").select("phone, app_chat").eq("id", data.id).single();
     if (error || !c) throw new Error("العميل غير موجود");
     const { replyChannel } = await import("./support-channel");
-    const res = replyChannel(c) === "app" ? null : await fetch(`${N8N_URL}/webhook/actes-send`, {
+    const res = replyChannel(c) === "app" ? null : await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
       body: JSON.stringify({ phone: c.phone, text: data.text }),
@@ -209,7 +209,7 @@ export const sendAttachment = createServerFn({ method: "POST" })
     const url = sig.data.signedUrl;
     const m = data.mime;
     const kind = m.startsWith("image/") ? "image" : m.startsWith("video/") ? "video" : m.startsWith("audio/") ? "audio" : m === "application/pdf" ? "pdf" : "document";
-    const res = await fetch(`${N8N_URL}/webhook/actes-send`, {
+    const res = await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
       body: JSON.stringify({ phone: c.phone, text: data.text, media_url: url, media_type: kind, file_name: data.file_name }),
@@ -264,7 +264,7 @@ export const decideOrder = createServerFn({ method: "POST" })
     if (error || !o) throw new Error("الطلب غير موجود");
     if (o.status !== "pending") throw new Error("تم البت في هذا الطلب مسبقاً");
     const text = data.status === "confirmed" ? CONFIRM_TEXT : CANCEL_TEXT;
-    const res = await fetch(`${N8N_URL}/webhook/actes-send`, {
+    const res = await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
       body: JSON.stringify({ phone: o.phone, text }),
@@ -312,7 +312,7 @@ export const updateTicket = createServerFn({ method: "POST" })
     const tpl = TICKET_TEXT[data.status];
     if (tpl && t.status !== data.status) {
       const text = tpl.replace("{no}", t.ticket_no);
-      const res = await fetch(`${N8N_URL}/webhook/actes-send`, {
+      const res = await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
         body: JSON.stringify({ phone: t.phone, text }),
@@ -370,7 +370,7 @@ export const replyTicket = createServerFn({ method: "POST" })
     const { data: t } = await supabaseAdmin.from("support_tickets").select("*").eq("id", data.id).single();
     if (!t) throw new Error("التذكرة غير موجودة");
     const text = `أكتس لاستيراد أنظمة الطاقة\nبخصوص تذكرة الدعم ${t.ticket_no}:\n\n${data.text}`;
-    const res = await fetch(`${N8N_URL}/webhook/actes-send`, {
+    const res = await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
       body: JSON.stringify({ phone: t.phone, text }),
@@ -664,7 +664,7 @@ export const sendReportRequest = createServerFn({ method: "POST" })
     if (sig.error || !sig.data) throw new Error("تعذّر إنشاء رابط الملف");
     const url = sig.data.signedUrl;
     const text = `أكتس لاستيراد أنظمة الطاقة\n${REPORT_LABEL[kind]} لمنظومتك`;
-    const res = await fetch(`${N8N_URL}/webhook/actes-send`, {
+    const res = await (await import("./n8n.server")).n8nFetch("/webhook/actes-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-bot-secret": process.env["BOT_INGEST_SECRET"] ?? "" },
       body: JSON.stringify({ phone: rq.phone, text, media_url: url, media_type: "pdf", file_name: f.file_name }),
