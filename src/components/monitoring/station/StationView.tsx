@@ -43,7 +43,7 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
   const danger = !supplied && openAl.some((a) => a.level >= 3);
   const [why, setWhy] = useState(false);
   useBackLayer(why, () => setWhy(false));
-  const st = supplied ? { t: "تعمل", c: "bg-primary/10 text-primary" } : danger ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : openAl.length && o?.state !== 2 ? (STATE[3] ?? { t: "تنبيه", c: "bg-muted" }) : STATE[o?.state ?? 0] ?? { t: "—", c: "bg-muted" };
+  const st = supplied ? { t: "تعمل", c: "station-working" } : danger ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : openAl.length && o?.state !== 2 ? (STATE[3] ?? { t: "تنبيه", c: "bg-muted" }) : STATE[o?.state ?? 0] ?? { t: "—", c: "bg-muted" };
   const [report, setReport] = useState<{ o: O; alarms: { message: string; level: number }[]; alarmsKnown: boolean } | null>(null);
   const hasIssue = danger || openAl.length > 0 || o?.state === 3;
   return <div dir="rtl" data-station-brand={brand} className={`station-view station-${brand} grid gap-3`}>

@@ -459,6 +459,13 @@ body:has(.energy-flow) .app-watermark img { opacity: calc(var(--watermark-opacit
 .station-solis { --station-brand: var(--station-solis-primary); --station-brand-soft: var(--station-solis-soft); --station-brand-line: var(--station-solis-line); }
 .station-deye { --station-brand: var(--station-deye-primary); --station-brand-soft: var(--station-deye-soft); --station-brand-line: var(--station-deye-line); }
 .station-view { --primary: var(--station-brand); --ring: var(--station-brand); }
+
+/* Operational status stays green regardless of the inverter or ACTES brand. */
+.station-working,
+.station-working:hover {
+  color: var(--s-green);
+  background-color: color-mix(in oklch, var(--s-green) 12%, transparent);
+}
 .station-view .station-header, .station-view .flow-inverter-art { background: var(--station-brand-soft); border-color: var(--station-brand-line); }
 .station-view .flow-production > div { border-top: 2px solid var(--station-brand-line); }
 .station-brand-filter { color: var(--station-brand); border-color: var(--station-brand-line); background: var(--station-brand-soft); }
