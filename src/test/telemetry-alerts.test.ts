@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { activeAlerts, isLoadSupplied } from "@/lib/telemetry/alerts";
+import { activeAlerts, hasTelemetryMeasurement, isLoadSupplied } from "@/lib/telemetry/alerts";
 
 const day = (pvKwh: number, expectedKwh: number | null = 20, emptyAt: string | null = null) => ({ pvKwh, expectedKwh, emptyAt });
 const noon = "2026-12-10T09:00:00Z"; // 12:00 Yemen
 
 describe("monitoring alerts", () => {
+  it("does not treat empty channels as measured telemetry, while preserving measured zero", () => {
+    expect(hasTelemetryMeasurement(null, undefined, NaN, Infinity)).toBe(false);
+    expect(hasTelemetryMeasurement(null, 0)).toBe(true);
+  });
   it("does not raise a critical station alert when the load is still supplied despite a source fault", () => {
     expect(activeAlerts({ now: noon, lastSeen: noon, loadKw: 34.9, faults: ["NO-Grid"], days: [] }).has("fault")).toBe(false);
   });

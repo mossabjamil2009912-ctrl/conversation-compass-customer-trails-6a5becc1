@@ -44,3 +44,4 @@ use the editor.
 - Sort monitoring lists by their displayed station name using Arabic-aware comparison after filtering, so every view keeps the owner's alphabetical order.
 
 - Use the shared station-working style for operational status labels, independent of application and inverter brand colors, so working stations remain visibly green.
+- Reject all-empty or undated telemetry during polling and classify stored all-empty readings as stopped; a request timestamp must never imply a working station.

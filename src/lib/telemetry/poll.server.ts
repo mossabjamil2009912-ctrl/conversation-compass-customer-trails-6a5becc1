@@ -1,5 +1,5 @@
 import type { Brand, Reading } from "./types";
-import { activeAlerts, ALERT_LABELS, EMPTY_SOC, type AlertKind } from "./alerts";
+import { activeAlerts, ALERT_LABELS, EMPTY_SOC, hasTelemetryMeasurement, type AlertKind } from "./alerts";
 
 export async function readSystem(brand: Brand, stationId: string, serial: string): Promise<Reading> {
   if (brand === "solis") { const m = await import("./solis.server"); return serial ? m.solisReading(serial) : m.solisStationReading(stationId); }
@@ -22,6 +22,7 @@ export async function pollAll() {
     let loadKw: number | null = null;
     try {
       const r = await readSystem(s.brand as Brand, s.station_id, s.serial);
+      if (!hasTelemetryMeasurement(r.pvKw, r.loadKw, r.gridKw, r.soc, r.batteryV, r.dayPvKwh) || !Number.isFinite(Date.parse(r.ts))) throw new Error("لم تصل قراءات فعلية مؤرخة للمحطة");
       faults = r.faults; lastSeen = r.ts; loadKw = r.loadKw; ok++;
       await db.from("system_readings").upsert({ system_id: s.id, ts: r.ts, pv_kw: r.pvKw, load_kw: r.loadKw, grid_kw: r.gridKw, soc: r.soc, battery_v: r.batteryV, day_pv_kwh: r.dayPvKwh, fault_codes: r.faults }, { onConflict: "system_id,ts" });
       await db.from("monitored_systems").update({ last_seen_at: r.ts }).eq("id", s.id);

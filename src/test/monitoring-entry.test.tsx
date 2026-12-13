@@ -9,6 +9,20 @@ vi.mock("@/lib/monitoring.functions", () => ({ publicSystems: api.public, adminS
 vi.mock("@/lib/use-back-layer", () => ({ useBackLayer: () => {} }));
 vi.mock("@/components/monitoring/station/StationView", () => ({ StationView: () => null }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("places بقالة الريان with entirely empty readings in stopped even with a recent request timestamp", async () => {
+ const ts = new Date().toISOString();
+ api.public.mockResolvedValue({
+  systems: [{ id: "rayyan", customer_name: "بقالة الريان", brand: "deye", last_seen_at: ts, customer_phone: "", station_id: "62759465" }],
+  latest: [{ system_id: "rayyan", ts, pv_kw: null, load_kw: null, grid_kw: null, soc: null, battery_v: null, day_pv_kwh: null }], days: [], alerts: [],
+ });
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>);
+ const stopped = await screen.findByRole("button", { name: /^متوقفة/ });
+ expect(screen.queryByRole("button", { name: /بقالة الريان/ })).toBeNull();
+ fireEvent.click(stopped);
+ expect(await screen.findByRole("button", { name: /بقالة الريان/ })).toHaveTextContent("غير متصلة");
+ client.clear();
+});
 it("orders station names alphabetically across brands, status lists and search results", async () => {
  const ts = new Date().toISOString();
  api.public.mockResolvedValue({

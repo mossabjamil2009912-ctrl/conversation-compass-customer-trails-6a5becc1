@@ -104,7 +104,7 @@ export async function deyeReading(stationId: string): Promise<Reading> {
   const kw = (v: unknown) => { const n = num(v); return n == null ? null : n / 1000; };
   const ts = num(d["lastUpdateTime"]);
   return {
-    ts: new Date(ts ? (ts < 1e12 ? ts * 1000 : ts) : Date.now()).toISOString(),
+    ts: ts == null ? "" : new Date(ts < 1e12 ? ts * 1000 : ts).toISOString(),
     pvKw: kw(d["generationPower"]),
     loadKw: kw(d["consumptionPower"]),
     gridKw: deyeFlow(d).gridKw,

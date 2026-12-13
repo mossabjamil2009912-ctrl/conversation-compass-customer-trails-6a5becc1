@@ -1,4 +1,4 @@
-import { ALERT_LABELS, isCriticalAlert, isLoadSupplied, type AlertKind } from "@/lib/telemetry/alerts";
+import { ALERT_LABELS, hasTelemetryMeasurement, isCriticalAlert, isLoadSupplied, type AlertKind } from "@/lib/telemetry/alerts";
 
 import { stationText } from "./station/station-units";
 
@@ -16,7 +16,7 @@ export function SystemDashboard({ id, data, tariff, expected }: { id: string; da
   const supplied = isLoadSupplied(r?.load_kw, r?.ts);
   const alerts = data.alerts.filter((a) => a.system_id === id && (!supplied || !isCriticalAlert(a.kind)));
   const today = r?.day_pv_kwh ?? days.at(-1)?.pv_kwh ?? null;
-  const fresh = r && Date.now() - Date.parse(r.ts) < 2 * 3.6e6;
+  const fresh = r && hasTelemetryMeasurement(r.pv_kw, r.load_kw, r.grid_kw, r.soc, r.day_pv_kwh) && Date.now() - Date.parse(r.ts) < 2 * 3.6e6;
   const max = Math.max(1, ...days.map((d) => Math.max(Number(d.pv_kwh), Number(d.expected_kwh ?? 0))));
   const status = supplied ? { t: "المنظومة تعمل", c: "station-working" } : alerts.length ? alerts.some((a) => a.kind === "fault") ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : { t: "تنبيه", c: "bg-orange-500/10 text-orange-600" } : fresh ? { t: "المنظومة تعمل", c: "station-working" } : { t: "بانتظار الاتصال", c: "bg-muted text-muted-foreground" };
   return <div className="grid gap-3">

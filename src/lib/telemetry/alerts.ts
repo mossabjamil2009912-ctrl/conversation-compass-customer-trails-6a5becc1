@@ -7,6 +7,10 @@ export const ALERT_LABELS: Record<AlertKind, string> = {
   battery_upgrade: "البطارية تنفد مبكراً — فرصة لزيادة سعة التخزين",
 };
 export const OFFLINE_HOURS = 6;
+/** A successful request with only null channels is not a measurement; zero is measured. */
+export function hasTelemetryMeasurement(...values: (number | null | undefined)[]): boolean {
+  return values.some(value => value != null && Number.isFinite(value));
+}
 /** Only a recent, positive load measurement proves that electricity reaches the load. */
 export function isLoadSupplied(loadKw: number | null | undefined, ts: string | null | undefined, now = Date.now()): boolean {
   if (loadKw == null || !Number.isFinite(loadKw) || loadKw <= 0 || !ts) return false;

@@ -1,4 +1,4 @@
-import { isCriticalAlert, isLoadSupplied } from "@/lib/telemetry/alerts";
+import { hasTelemetryMeasurement, isCriticalAlert, isLoadSupplied } from "@/lib/telemetry/alerts";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -45,6 +45,7 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   const stateOf = (id: string, seen: string | null): Filter => {
     const reading = d?.latest.find((r) => r.system_id === id);
     if (isLoadSupplied(reading?.load_kw, reading?.ts)) return "ok";
+    if (reading && !hasTelemetryMeasurement(reading.pv_kw, reading.load_kw, reading.grid_kw, reading.soc, reading.battery_v, reading.day_pv_kwh)) return "offline";
     return d?.alerts.some((a) => a.system_id === id && isCriticalAlert(a.kind)) ? "alert" : seen && Date.now() - Date.parse(seen) < 6 * 3.6e6 ? "ok" : "offline";
   };
   const warnOf = (id: string) => (d?.alerts ?? []).some((a) => a.system_id === id && !isCriticalAlert(a.kind));
