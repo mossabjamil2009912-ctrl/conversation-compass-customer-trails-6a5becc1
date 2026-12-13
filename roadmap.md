@@ -41,12 +41,12 @@
 - [x] إضافة شريط التكبير وملء الشاشة؛ نجح فحص التطبيق على اللابتوب والهاتف و14 اختباراً مرتبطاً.
 
 ## بوابة العميل المستقلة
-- [ ] رابط خاص قابل للإلغاء لمحطة واحدة وشاشة مستقلة بهوية أكتس.
-- [ ] تقرير وطلب صيانة أو تنظيف محفوظ لدى الدعم.
-- [ ] فحص الأمان والشاشة والتقرير وحفظ التغييرات.
+- [x] رابط خاص قابل للإلغاء لمحطة واحدة وشاشة مستقلة بهوية أكتس.
+- [x] تقرير صفحة واحدة وطلب صيانة أو تنظيف محفوظ لدى الدعم؛ تحقق فعلي من تنزيل التقرير وحفظ الطلب.
+- [x] فحص الأمان والشاشة على الهاتف واللابتوب وإلغاء الرابط؛ نجح 15 اختباراً.
 - [ ] توجيه الطلب إلى واتساب؛ بانتظار رقم أكتس من المستخدم.
 
 ## Latest workspace move
-- [ ] Connect Firebase Cloud Messaging afresh.
-- [ ] Connect GitHub API afresh; separate from Git sync.
-- [ ] Connect n8n afresh; do not run or activate workflows.
+- [ ] Connect Firebase Cloud Messaging afresh: user declined the connection card.
+- [x] Connect GitHub API afresh; separate from Git sync.
+- [x] Connect n8n afresh; do not run or activate workflows.
