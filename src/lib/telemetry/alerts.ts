@@ -7,6 +7,12 @@ export const ALERT_LABELS: Record<AlertKind, string> = {
   battery_upgrade: "البطارية تنفد مبكراً — فرصة لزيادة سعة التخزين",
 };
 export const OFFLINE_HOURS = 6;
+/** Only a recent, positive load measurement proves that electricity reaches the load. */
+export function isLoadSupplied(loadKw: number | null | undefined, ts: string | null | undefined, now = Date.now()): boolean {
+  if (loadKw == null || !Number.isFinite(loadKw) || loadKw <= 0 || !ts) return false;
+  const age = now - Date.parse(ts);
+  return Number.isFinite(age) && age >= 0 && age < OFFLINE_HOURS * 3.6e6;
+}
 export const LOW_OUTPUT_RATIO = 0.8;
 export const LOW_OUTPUT_DAYS = 3;
 export const EARLY_EMPTY_HOUR = 22;
@@ -19,6 +25,7 @@ export const isDaylight = (iso: string) => { const h = localHour(iso); return h 
 export type AlertInput = {
   now: string;
   lastSeen: string | null;
+  loadKw?: number | null;
   faults: string[];
   /** Most recent first, completed days only. */
   days: { pvKwh: number; expectedKwh: number | null; emptyAt: string | null }[];
@@ -26,9 +33,10 @@ export type AlertInput = {
 
 export function activeAlerts(i: AlertInput): Map<AlertKind, string> {
   const out = new Map<AlertKind, string>();
-  if (i.faults.length) out.set("fault", i.faults.join("، "));
+  const supplied = isLoadSupplied(i.loadKw, i.lastSeen, Date.parse(i.now));
+  if (!supplied && i.faults.length) out.set("fault", i.faults.join("، "));
   const offH = i.lastSeen ? (Date.parse(i.now) - Date.parse(i.lastSeen)) / 3.6e6 : Infinity;
-  if (isDaylight(i.now) && offH > OFFLINE_HOURS) out.set("offline", i.lastSeen ? `آخر اتصال قبل ${Math.round(offH)} ساعة` : "لم يصل أي اتصال");
+  if (!supplied && isDaylight(i.now) && offH > OFFLINE_HOURS) out.set("offline", i.lastSeen ? `آخر اتصال قبل ${Math.round(offH)} ساعة` : "لم يصل أي اتصال");
   const low = i.days.slice(0, LOW_OUTPUT_DAYS);
   if (low.length === LOW_OUTPUT_DAYS && low.every((d) => d.expectedKwh != null && d.expectedKwh > 0 && d.pvKwh < d.expectedKwh * LOW_OUTPUT_RATIO)) {
     const pct = Math.round(100 * (1 - low.reduce((s, d) => s + d.pvKwh, 0) / low.reduce((s, d) => s + (d.expectedKwh ?? 0), 0)));

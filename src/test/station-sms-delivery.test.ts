@@ -1,10 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const state = vi.hoisted(() => ({ rows: new Map<string, Record<string, unknown>>(), calls: [] as string[] }));
+const state = vi.hoisted(() => ({ rows: new Map<string, Record<string, unknown>>(), calls: [] as string[], reading: null as { system_id: string; load_kw: number; ts: string } | null }));
 vi.mock("@/lib/db.server", () => ({ supabaseAdmin: { from: (table: string) => {
   let changes: Record<string, unknown> | null = null;
   const filters: ((r: Record<string, unknown>) => boolean)[] = [];
   const run = () => {
     if (table === "monitored_systems") return [{ customer_phone: "+967770000001", active: true, sms_alerts: true, weekly_report: true }];
+    if (table === "system_readings") return state.reading ? [state.reading].filter(r => filters.every(f => f(r))) : [];
     const rows = [...state.rows.values()].filter(r => filters.every(f => f(r)));
     if (changes) for (const r of rows) Object.assign(r, changes);
     return rows;
@@ -27,7 +28,7 @@ vi.mock("@/lib/db.server", () => ({ supabaseAdmin: { from: (table: string) => {
 } } }));
 import { queueCriticalSms, deliverStationSms } from "@/lib/telemetry/customer-sms.server";
 const system = { id: "system", customer_phone: "+967770000001", customer_name: "station", sms_alerts: true, weekly_report: true };
-beforeEach(() => { state.rows.clear(); state.calls.length = 0; vi.stubEnv("QUICKCONNECT_API_KEY", "test-key"); vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('{"success":true}', { status: 200 }))); });
+beforeEach(() => { state.rows.clear(); state.calls.length = 0; state.reading = null; vi.stubEnv("QUICKCONNECT_API_KEY", "test-key"); vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('{"success":true}', { status: 200 }))); });
 it("one open fault produces one customer SMS across repeated checks", async () => {
  await queueCriticalSms(system, "fault", "alert-1");
  await queueCriticalSms(system, "fault", "alert-1");
@@ -58,4 +59,18 @@ it("new critical SMS is eligible immediately rather than waiting for the next po
  await queueCriticalSms(system, "fault", "immediate-alert");
  const row = [...state.rows.values()][0];
  expect(Date.parse(String(row?.['next_attempt_at']))).toBeLessThanOrEqual(Date.now());
+});
+it("does not queue critical messages while electricity still reaches the load", async () => {
+ state.reading = { system_id: "system", load_kw: 12.4, ts: new Date().toISOString() };
+ await queueCriticalSms(system, "fault", "grid-loss");
+ expect(state.rows.size).toBe(0);
+});
+it("cancels pending critical messages when load supply recovers without changing sent messages", async () => {
+ await queueCriticalSms(system, "fault", "grid-loss");
+ state.rows.set("sent", { id: "already-sent", status: "sent", kind: "critical", system_id: "system", attempts: 1, next_attempt_at: "2026-01-01" });
+ state.reading = { system_id: "system", load_kw: 34.9, ts: new Date().toISOString() };
+ expect((await deliverStationSms()).sent).toBe(0);
+ expect(state.rows.get("alert:grid-loss:+967770000001")?.['status']).toBe("cancelled");
+ expect(state.rows.get("sent")?.['status']).toBe("sent");
+ expect(fetch).not.toHaveBeenCalled();
 });

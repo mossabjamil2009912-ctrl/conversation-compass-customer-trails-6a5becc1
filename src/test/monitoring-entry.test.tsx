@@ -9,6 +9,28 @@ vi.mock("@/lib/monitoring.functions", () => ({ publicSystems: api.public, adminS
 vi.mock("@/lib/use-back-layer", () => ({ useBackLayer: () => {} }));
 vi.mock("@/components/monitoring/station/StationView", () => ({ StationView: () => null }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("keeps stations with supplied loads in the working list despite grid faults or zero solar generation", async () => {
+ const ts = new Date().toISOString();
+ api.public.mockResolvedValue({
+  systems: ["battery-powered", "grid-powered", "not-supplied"].map(id => ({ id, last_seen_at: ts, customer_name: id, customer_phone: "", brand: "solis", station_id: id })),
+  latest: [
+   { system_id: "battery-powered", ts, load_kw: 12.4, pv_kw: 0, grid_kw: 0 },
+   { system_id: "grid-powered", ts, load_kw: 34.9, pv_kw: 0, grid_kw: 34.9 },
+   { system_id: "not-supplied", ts, load_kw: 0, pv_kw: 0, grid_kw: 0 },
+  ], days: [], alerts: ["battery-powered", "grid-powered", "not-supplied"].map(id => ({ id, system_id: id, kind: "fault", detail: "NO-Grid" })),
+ });
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>);
+ fireEvent.click(await screen.findByRole("button", { name: /Solis/ }));
+ expect(await screen.findByRole("button", { name: /battery-powered/ })).toBeTruthy();
+ expect(screen.getByRole("button", { name: /grid-powered/ })).toBeTruthy();
+ expect(screen.queryByRole("button", { name: /not-supplied/ })).toBeNull();
+ fireEvent.click(screen.getByRole("button", { name: /^تنبيه/ }));
+ expect(screen.queryByRole("button", { name: /battery-powered/ })).toBeNull();
+ expect(screen.queryByRole("button", { name: /grid-powered/ })).toBeNull();
+ expect(screen.getByRole("button", { name: /not-supplied/ })).toBeTruthy();
+ client.clear();
+});
 it("password-free entry uses only public readings even when staff data is cached", async () => {
  api.public.mockResolvedValue({ systems: [], latest: [], days: [], alerts: [] });
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

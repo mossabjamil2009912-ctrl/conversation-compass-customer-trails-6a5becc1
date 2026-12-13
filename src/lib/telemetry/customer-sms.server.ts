@@ -1,5 +1,5 @@
 import { criticalSmsKind, weeklyMeasurements, weeklySmsBody, weekWindow } from "./customer-sms";
-import { ALERT_LABELS, type AlertKind } from "./alerts";
+import { ALERT_LABELS, isLoadSupplied, type AlertKind } from "./alerts";
 import { normalizeYemeniPhone } from "../study-sms";
 import { randomBytes } from "node:crypto";
 
@@ -8,6 +8,8 @@ export async function queueCriticalSms(s: System, kind: AlertKind, alertId: stri
   const phone = normalizeYemeniPhone(s.customer_phone);
   if (!s.sms_alerts || !phone || !criticalSmsKind(kind)) return;
   const { supabaseAdmin: db } = await import("../db.server");
+  const { data: latest, error: readingError } = await db.from("system_readings").select("load_kw,ts").eq("system_id", s.id).order("ts", { ascending: false }).limit(1).maybeSingle();
+  if (readingError || isLoadSupplied(latest?.load_kw, latest?.ts)) return;
   const body = `أكتس: ${ALERT_LABELS[kind]} في ${s.customer_name.slice(0, 35) || "منظومتك"}. يرجى التواصل مع الدعم.`;
   const { error } = await db.from("station_sms").upsert({ system_id: s.id, event_key: `alert:${alertId}:${phone}`, kind: "critical", phone, body, next_attempt_at: new Date().toISOString() }, { onConflict: "event_key", ignoreDuplicates: true });
   if (error) throw new Error("تعذر تسجيل رسالة التنبيه");
@@ -26,6 +28,13 @@ export async function deliverStationSms() {
     const { data: system } = await db.from("monitored_systems").select("customer_phone,active,sms_alerts,weekly_report").eq("id", row.system_id).maybeSingle();
     if (!system?.active || normalizeYemeniPhone(system.customer_phone) !== row.phone || !(row.kind === "critical" ? system.sms_alerts : system.weekly_report)) {
       await db.from("station_sms").update({ status: "cancelled" }).eq("id", row.id); continue;
+    }
+    if (row.kind === "critical") {
+      const { data: latest, error: readingError } = await db.from("system_readings").select("load_kw,ts").eq("system_id", row.system_id).order("ts", { ascending: false }).limit(1).maybeSingle();
+      if (readingError) continue;
+      if (isLoadSupplied(latest?.load_kw, latest?.ts)) {
+        await db.from("station_sms").update({ status: "cancelled" }).eq("id", row.id); continue;
+      }
     }
     const { data: claimed } = await db.from("station_sms").update({ status: "sending", attempts: row.attempts + 1, next_attempt_at: new Date(Date.now() + 15 * 60000).toISOString() }).eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
     if (!claimed) continue;

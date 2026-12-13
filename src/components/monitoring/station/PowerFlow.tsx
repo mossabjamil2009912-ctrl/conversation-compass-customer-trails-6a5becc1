@@ -4,8 +4,9 @@ import logo from "@/assets/actes-logo.png";
 import { batteryBand, flowDirection, flowDuration, flowNumber, flowSummary, isYemenNight, type FlowReadings } from "./station-utils";
 
 import { stationText } from "./station-units";
+import { isLoadSupplied } from "@/lib/telemetry/alerts";
 
-type P = FlowReadings & { source?: string; state?: number | undefined; alarm?: { message: string; level: number } | undefined; alarmsKnown?: boolean | undefined };
+type P = FlowReadings & { updatedAt?: string | null | undefined; source?: string; state?: number | undefined; alarm?: { message: string; level: number } | undefined; alarmsKnown?: boolean | undefined };
 const power = (v: number | null) => stationText(v == null ? null : Math.abs(v), "kW");
 
 function BatteryGauge({ soc }: { soc: number | null }) {
@@ -27,9 +28,9 @@ function PanelNode({ kw, night }: { kw: number | null; night: boolean }) {
     {night && !active ? <Moon className="flow-sky-icon" /> : <Sun className="flow-sky-icon" />}
   </div>;
 }
-function InverterNode({ state, alarm, alarmsKnown }: Pick<P, "state" | "alarm" | "alarmsKnown">) {
-  const tone = alarm ? alarm.level >= 3 ? "low" : "warning" : state === 3 ? "warning" : state === 1 && alarmsKnown ? "good" : "unknown";
-  const label = alarm || state === 3 ? "تنبيه تشغيلي" : state === 2 ? "غير متصلة" : tone === "good" ? "يعمل" : "—";
+function InverterNode({ state, alarm, alarmsKnown, supplied }: Pick<P, "state" | "alarm" | "alarmsKnown"> & { supplied: boolean }) {
+  const tone = supplied ? "good" : alarm ? alarm.level >= 3 ? "low" : "warning" : state === 3 ? "warning" : state === 1 && alarmsKnown ? "good" : "unknown";
+  const label = supplied ? "يعمل" : alarm || state === 3 ? "تنبيه تشغيلي" : state === 2 ? "غير متصلة" : tone === "good" ? "يعمل" : "—";
   return <div className="flow-inverter-art">
     <div className="flow-device-top"><span className={`flow-led flow-soc-${tone}`} /><span className="flow-device-vents">≡ ≡ ≡</span></div>
     <span className="logo-fx"><img src={logo} alt="ACTES" className="flow-device-logo" /></span>
@@ -37,7 +38,7 @@ function InverterNode({ state, alarm, alarmsKnown }: Pick<P, "state" | "alarm" |
   </div>;
 }
 
-export function PowerFlow({ state, alarm, alarmsKnown, source = "SolisCloud", ...r }: P) {
+export function PowerFlow({ state, alarm, alarmsKnown, updatedAt, source = "SolisCloud", ...r }: P) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
   const night = now != null && isYemenNight(now);
@@ -71,7 +72,7 @@ export function PowerFlow({ state, alarm, alarmsKnown, source = "SolisCloud", ..
         </g>;
       })}
       {node(152, 0, "الألواح", r.pvKw, <PanelNode kw={r.pvKw} night={night} />, "solar", r.pvKw === 0 ? night ? "لا يوجد توليد · ليلاً" : "لا يوجد توليد الآن" : undefined, 116)}
-      <foreignObject x="152" y="178" width="116" height="100"><InverterNode state={state} alarm={alarm} alarmsKnown={alarmsKnown} /></foreignObject>
+      <foreignObject x="152" y="178" width="116" height="100"><InverterNode state={state} alarm={alarm} alarmsKnown={alarmsKnown} supplied={isLoadSupplied(r.loadKw, updatedAt)} /></foreignObject>
       {node(316, 175, "الأحمال", r.loadKw, <Home className="flow-node-icon" />, "load")}
       {node(0, 175, "الشبكة", r.gridKw, <UtilityPole className="flow-node-icon" />, "grid", r.gridKw == null ? undefined : r.gridKw < 0 ? "شراء من الشبكة" : r.gridKw > 0 ? "تصدير للشبكة" : "خاملة")}
       {node(152, 348, "البطارية", r.batteryKw, <BatteryGauge soc={r.soc} />, "battery", <><span className={`flow-charge-level flow-soc-${batteryBand(r.soc)}`}>مستوى الشحن <b dir="ltr">{flowNumber(r.soc)}{r.soc != null && Number.isFinite(r.soc) ? "%" : ""}</b></span>{r.batteryKw != null && Number.isFinite(r.batteryKw) && <span>{r.batteryKw < 0 ? "تفريغ" : r.batteryKw > 0 ? "شحن" : "خمول"}</span>}</>, 116, 112)}

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { StationOverview, ChartPoint, Device, SolisAlarm } from "./telemetry/solis.server";
+import { isCriticalAlert, isLoadSupplied } from "./telemetry/alerts";
 
 type StationViewResult = { ok: true; overview?: StationOverview; chart?: ChartPoint[]; devices?: Device[]; alarms?: SolisAlarm[] } | { ok: false; error: string };
 
@@ -21,7 +22,9 @@ async function details(ids: string[]) {
     db.from("system_daily").select("system_id, day, pv_kwh, expected_kwh").in("system_id", ids).gte("day", since).order("day"),
     db.from("system_alerts").select("id, system_id, kind, detail, opened_at").in("system_id", ids).is("resolved_at", null),
   ]);
-  return { latest: latest.filter((x) => x != null), days: days.data ?? [], alerts: alerts.data ?? [] };
+  const readings = latest.filter((x) => x != null);
+  const supplied = new Set(readings.filter((r) => isLoadSupplied(r.load_kw, r.ts)).map((r) => r.system_id));
+  return { latest: readings, days: days.data ?? [], alerts: (alerts.data ?? []).filter((a) => !isCriticalAlert(a.kind) || !supplied.has(a.system_id)) };
 }
 
 /** The signed-in customer's own linked systems (matched by their registered phone). */

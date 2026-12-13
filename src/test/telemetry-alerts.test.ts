@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { activeAlerts } from "@/lib/telemetry/alerts";
+import { activeAlerts, isLoadSupplied } from "@/lib/telemetry/alerts";
 
 const day = (pvKwh: number, expectedKwh: number | null = 20, emptyAt: string | null = null) => ({ pvKwh, expectedKwh, emptyAt });
 const noon = "2026-12-10T09:00:00Z"; // 12:00 Yemen
 
 describe("monitoring alerts", () => {
+  it("does not raise a critical station alert when the load is still supplied despite a source fault", () => {
+    expect(activeAlerts({ now: noon, lastSeen: noon, loadKw: 34.9, faults: ["NO-Grid"], days: [] }).has("fault")).toBe(false);
+  });
+  it("keeps faults visible when the load is not supplied", () => {
+    expect(activeAlerts({ now: noon, lastSeen: noon, loadKw: 0, faults: ["F13"], days: [] }).has("fault")).toBe(true);
+  });
+  it("does not infer load supply from missing, invalid or stale measurements", () => {
+    for (const load of [null, undefined, 0, -1, NaN, Infinity]) expect(isLoadSupplied(load, noon, Date.parse(noon))).toBe(false);
+    expect(isLoadSupplied(12.4, "2026-12-09T09:00:00Z", Date.parse(noon))).toBe(false);
+    expect(isLoadSupplied(12.4, noon, Date.parse(noon))).toBe(true);
+  });
   it("flags inverter faults", () => {
     expect(activeAlerts({ now: noon, lastSeen: noon, faults: ["F13"], days: [] }).has("fault")).toBe(true);
   });

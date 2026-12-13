@@ -35,3 +35,4 @@ use the editor.
 - Re-upload imported asset pointers into this project's asset storage and update all references; pointers belong to their source project.
 - Keep original custom access boundaries until account exports permit a verified Cloud identity migration; never infer account ownership from a name or phone alone.
 - Keep external schedules and caller cutover inactive until explicitly approved; importing code must not trigger messages or change live workflows.
+- Use the shared telemetry load-supply check for station classification and critical alerts; a recent positive load reading overrides source faults, while stale or missing readings do not prove supply.

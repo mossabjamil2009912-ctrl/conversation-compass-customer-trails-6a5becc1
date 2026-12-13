@@ -1,4 +1,4 @@
-import { isCriticalAlert } from "@/lib/telemetry/alerts";
+import { isCriticalAlert, isLoadSupplied } from "@/lib/telemetry/alerts";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -62,7 +62,11 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   // Auto-sync SolisCloud and Deye Cloud stations every 3 minutes while this screen is open (owner removed the manual button).
   useQuery({ queryKey: ["solis-autosync"], enabled: !readOnly, queryFn: async () => { const [r, rd] = await Promise.all([sync({ data: { pw } }), syncDeye({ data: { pw } })]); setSyncMsg(r.ok ? "" : r.error); if ((r.ok && r.added) || (rd.ok && rd.added)) void qc.invalidateQueries({ queryKey: ["admin-systems"] }); return r.ok; }, refetchInterval: 180_000, staleTime: 170_000 });
   const d = q.data;
-  const stateOf = (id: string, seen: string | null): Filter => d?.alerts.some((a) => a.system_id === id && isCriticalAlert(a.kind)) ? "alert" : seen && Date.now() - Date.parse(seen) < 6 * 3.6e6 ? "ok" : "offline";
+  const stateOf = (id: string, seen: string | null): Filter => {
+    const reading = d?.latest.find((r) => r.system_id === id);
+    if (isLoadSupplied(reading?.load_kw, reading?.ts)) return "ok";
+    return d?.alerts.some((a) => a.system_id === id && isCriticalAlert(a.kind)) ? "alert" : seen && Date.now() - Date.parse(seen) < 6 * 3.6e6 ? "ok" : "offline";
+  };
   const warnOf = (id: string) => (d?.alerts ?? []).some((a) => a.system_id === id && !isCriticalAlert(a.kind));
   const label: Record<Filter, string> = { all: "الكل", ok: "تعمل", alert: "تنبيه", offline: "غير متصلة" };
   const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && s.brand === brandF && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => Number(stateOf(a.id, a.last_seen_at) === "offline") - Number(stateOf(b.id, b.last_seen_at) === "offline"));

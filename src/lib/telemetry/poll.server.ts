@@ -19,9 +19,10 @@ export async function pollAll() {
   for (const s of systems ?? []) {
     let faults: string[] = [];
     let lastSeen = s.last_seen_at;
+    let loadKw: number | null = null;
     try {
       const r = await readSystem(s.brand as Brand, s.station_id, s.serial);
-      faults = r.faults; lastSeen = r.ts; ok++;
+      faults = r.faults; lastSeen = r.ts; loadKw = r.loadKw; ok++;
       await db.from("system_readings").upsert({ system_id: s.id, ts: r.ts, pv_kw: r.pvKw, load_kw: r.loadKw, grid_kw: r.gridKw, soc: r.soc, battery_v: r.batteryV, day_pv_kwh: r.dayPvKwh, fault_codes: r.faults }, { onConflict: "system_id,ts" });
       await db.from("monitored_systems").update({ last_seen_at: r.ts }).eq("id", s.id);
       const day = yemenDay(r.ts);
@@ -32,12 +33,14 @@ export async function pollAll() {
       if (pv != null) await db.from("system_daily").upsert({ system_id: s.id, day, pv_kwh: pv, expected_kwh: s.expected_daily_kwh, empty_at: empty }, { onConflict: "system_id,day" });
     } catch (e) {
       failed++;
-      const { data: latest } = await db.from("system_readings").select("fault_codes").eq("system_id", s.id).order("ts", { ascending: false }).limit(1).maybeSingle();
+      const { data: latest } = await db.from("system_readings").select("fault_codes,load_kw,ts").eq("system_id", s.id).order("ts", { ascending: false }).limit(1).maybeSingle();
       faults = latest?.fault_codes ?? [];
+      loadKw = latest?.load_kw ?? null;
+      lastSeen = latest?.ts ?? lastSeen;
       console.error("telemetry", s.id, e instanceof Error ? e.message : e);
     }
     const { data: days } = await db.from("system_daily").select("pv_kwh, expected_kwh, empty_at, day").eq("system_id", s.id).lt("day", yemenDay(now)).order("day", { ascending: false }).limit(5);
-    const want = activeAlerts({ now, lastSeen, faults, days: (days ?? []).map((d) => ({ pvKwh: Number(d.pv_kwh), expectedKwh: d.expected_kwh == null ? null : Number(d.expected_kwh), emptyAt: d.empty_at })) });
+    const want = activeAlerts({ now: new Date().toISOString(), lastSeen, loadKw, faults, days: (days ?? []).map((d) => ({ pvKwh: Number(d.pv_kwh), expectedKwh: d.expected_kwh == null ? null : Number(d.expected_kwh), emptyAt: d.empty_at })) });
     await syncAlerts(s, want);
   }
   await db.from("system_readings").delete().lt("ts", new Date(Date.now() - 90 * 864e5).toISOString());

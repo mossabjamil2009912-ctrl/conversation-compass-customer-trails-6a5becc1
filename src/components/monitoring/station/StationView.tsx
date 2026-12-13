@@ -14,6 +14,7 @@ import { compareProduction, measuredTotal, sourceAnalysis } from "./station-anal
 import { alarmAr, shiftDate, stationAddress, todayFor, type Range } from "./station-utils";
 
 import { stationText, stationValue } from "./station-units";
+import { isLoadSupplied } from "@/lib/telemetry/alerts";
 
 type Tab = "overview" | "charts" | "devices" | "battery" | "alarms" | "info" | "sim";
 const TABS: { id: Tab; l: string }[] = [
@@ -38,10 +39,11 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
   const o = overview ? { ...overview, name: stationName, address: stationAddress(systemId, overview.address) } : undefined;
   const al = useQuery({ queryKey: ["st-al", cacheId], queryFn: () => get("alarms"), refetchInterval: 60_000, staleTime: 30_000 });
   const openAl = (al.data?.ok ? al.data.alarms ?? [] : []).filter((a) => a.open);
-  const danger = openAl.some((a) => a.level >= 3);
+  const supplied = isLoadSupplied(o?.loadKw, o?.updatedAt);
+  const danger = !supplied && openAl.some((a) => a.level >= 3);
   const [why, setWhy] = useState(false);
   useBackLayer(why, () => setWhy(false));
-  const st = danger ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : openAl.length && o?.state !== 2 ? (STATE[3] ?? { t: "تنبيه", c: "bg-muted" }) : STATE[o?.state ?? 0] ?? { t: "—", c: "bg-muted" };
+  const st = supplied ? { t: "تعمل", c: "bg-primary/10 text-primary" } : danger ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : openAl.length && o?.state !== 2 ? (STATE[3] ?? { t: "تنبيه", c: "bg-muted" }) : STATE[o?.state ?? 0] ?? { t: "—", c: "bg-muted" };
   const [report, setReport] = useState<{ o: O; alarms: { message: string; level: number }[]; alarmsKnown: boolean } | null>(null);
   const hasIssue = danger || openAl.length > 0 || o?.state === 3;
   return <div dir="rtl" data-station-brand={brand} className={`station-view station-${brand} grid gap-3`}>
@@ -85,7 +87,7 @@ const G = "grid grid-cols-3 gap-1.5 sm:grid-cols-4";
 function Overview({ o, alarm, alarmsKnown, source }: { source: string; o: O; alarm: { message: string; level: number } | undefined; alarmsKnown: boolean }) {
   const cur = o.currency || "";
   return <div className="grid gap-4">
-    <PowerFlow source={source} pvKw={o.powerKw} loadKw={o.loadKw} gridKw={o.gridKw} batteryKw={o.batteryKw} genKw={o.genKw} soc={o.soc} state={o.state} alarm={alarm} alarmsKnown={alarmsKnown} />
+    <PowerFlow source={source} updatedAt={o.updatedAt} pvKw={o.powerKw} loadKw={o.loadKw} gridKw={o.gridKw} batteryKw={o.batteryKw} genKw={o.genKw} soc={o.soc} state={o.state} alarm={alarm} alarmsKnown={alarmsKnown} />
     <Section t="الإنتاج"><div className="flow-production grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Stat l="اليوم" {...stationValue(o.dayKwh, "kWh")} /><Stat l="الشهر" {...stationValue(o.monthKwh, "kWh")} /><Stat l="السنة" {...stationValue(o.yearKwh, "kWh")} /><Stat l="الإجمالي" {...stationValue(o.totalKwh, "kWh")} />
     </div></Section>
