@@ -9,7 +9,7 @@ export function InverterReadings({ devices, source, known }: { devices: Device[]
     {!known ? <p className="text-xs text-muted-foreground">قراءات الأجهزة غير متاحة حالياً؛ لا يؤثر ذلك على القراءات العامة للمنظومة.</p> : !inverters.length ? <p className="text-xs text-muted-foreground">لا توجد بيانات إنفرترات متاحة.</p> : <div className="grid gap-2">{inverters.map(d => <article key={d.sn} className="inverter-reading rounded-lg border border-border bg-card p-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><div className="min-w-0"><b className="block break-words text-xs">إنفرتر {d.model || "—"}</b><span className="block text-[10px] text-muted-foreground" dir="ltr">{d.sn}</span></div><span className="text-[10px] text-muted-foreground">{d.state === 1 ? "متصل" : d.state === 3 ? "تنبيه" : "غير متصل"}</span></div>
       <div className="inverter-values mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Reading label={source === "Deye Cloud" ? "قدرة الألواح الآن" : "خرج الإنفرتر الآن"} value={stationText(d.powerKw, "kW")} />
+        {source === "Deye Cloud" && <Reading label="قدرة الألواح الآن" value={stationText(d.powerKw, "kW")} />}
         <Reading label="إنتاج اليوم" value={stationText(d.dayKwh, "kWh")} />
         <Reading label="شحن البطارية" value={stationText(d.battery?.soc, "%")} />
         <Reading label="جهد البطارية" value={stationText(d.battery?.v, "V")} />
