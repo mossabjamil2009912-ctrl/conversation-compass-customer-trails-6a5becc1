@@ -36,3 +36,4 @@ use the editor.
 - Keep original custom access boundaries until account exports permit a verified Cloud identity migration; never infer account ownership from a name or phone alone.
 - Keep external schedules and caller cutover inactive until explicitly approved; importing code must not trigger messages or change live workflows.
 - Use the shared telemetry load-supply check for station classification and critical alerts; a recent positive load reading overrides source faults, while stale or missing readings do not prove supply.
+- Keep the station-logo fallback and card watermark conditional on absence of a dedicated station logo, so existing customer branding remains unchanged.
