@@ -19,7 +19,7 @@ import { compareProduction, measuredTotal, sourceAnalysis } from "./station-anal
 import { alarmAr, shiftDate, stationAddress, todayFor, type Range } from "./station-utils";
 
 import { stationText, stationValue } from "./station-units";
-import { isLoadSupplied } from "@/lib/telemetry/alerts";
+import { isLoadSupplied, stationState } from "@/lib/telemetry/alerts";
 
 type Tab = "overview" | "charts" | "devices" | "battery" | "alarms" | "info" | "sim";
 const TABS: { id: Tab; l: string }[] = [
@@ -28,7 +28,6 @@ const TABS: { id: Tab; l: string }[] = [
 ];
 const f = (n: number | null | undefined, d = 1) => (n == null ? "—" : Number(n).toLocaleString("en", { maximumFractionDigits: d }));
 const C = { pv: "var(--flow-solar)", load: "var(--flow-load)", grid: "var(--flow-grid)", battery: "var(--flow-battery)", gen: "var(--flow-gen)" };
-const STATE: Record<number, { t: string; c: string }> = { 1: { t: "متصلة", c: "bg-primary/10 text-primary" }, 2: { t: "غير متصلة", c: "bg-muted text-muted-foreground" }, 3: { t: "تنبيه", c: "bg-orange-500/10 text-orange-600" } };
 
 /** SolisCloud-equivalent station screen in the ACTES identity. `pw` absent = customer read-only. */
 export function StationView({ systemId, pw, name, expectedDaily, customer, publicRead = false, brand = "solis", portalToken, serviceAction }: { brand?: "solis" | "deye"; systemId: string; pw?: string; name: string; expectedDaily: number | null; tariff: number; customer?: string | undefined; publicRead?: boolean; portalToken?: string; serviceAction?: React.ReactNode }) {
@@ -49,7 +48,8 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
   const danger = !supplied && openAl.some((a) => a.level >= 3);
   const [why, setWhy] = useState(false);
   useBackLayer(why, () => setWhy(false));
-  const st = supplied ? { t: "تعمل", c: "station-working" } : danger ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : openAl.length && o?.state !== 2 ? (STATE[3] ?? { t: "تنبيه", c: "bg-muted" }) : STATE[o?.state ?? 0] ?? { t: "—", c: "bg-muted" };
+  const status = stationState(o ? { ts: o.updatedAt || "", load_kw: o.loadKw, pv_kw: o.powerKw, grid_kw: o.gridKw, battery_kw: o.batteryKw, gen_kw: o.genKw } : null, o?.updatedAt ?? null, danger);
+  const st = status === "ok" ? { t: "تعمل", c: "station-working" } : status === "alert" ? { t: "تنبيه", c: "bg-red-600/10 text-red-600" } : { t: "غير مؤكدة", c: "bg-muted text-muted-foreground" };
   const [report, setReport] = useState<{ o: O; alarms: { message: string; level: number }[]; alarmsKnown: boolean } | null>(null);
   const hasIssue = danger || openAl.length > 0 || o?.state === 3;
   return <div dir="rtl" data-station-brand={brand} className={`station-view station-${brand} grid gap-3`}>

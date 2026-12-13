@@ -18,7 +18,7 @@ type Alarm = { message: string; level: number };
 const fmt = stationText;
 
 function ReportBody({ o, devices, devicesKnown, alarms, alarmsKnown, source, preparedAt }: { source: string; o: StationOverview; devices: Device[]; devicesKnown: boolean; alarms: Alarm[]; alarmsKnown: boolean; preparedAt: string }) {
-  const state = stationState({ ts: o.updatedAt || "", load_kw: o.loadKw, pv_kw: o.powerKw, grid_kw: o.gridKw, soc: o.soc, battery_v: null, day_pv_kwh: o.dayKwh }, o.updatedAt, alarms.some(a => a.level >= 3));
+  const state = stationState({ ts: o.updatedAt || "", load_kw: o.loadKw, pv_kw: o.powerKw, grid_kw: o.gridKw, battery_kw: o.batteryKw, gen_kw: o.genKw, soc: o.soc, battery_v: null, day_pv_kwh: o.dayKwh }, o.updatedAt, alarms.some(a => a.level >= 3));
   const date = o.updatedAt && Number.isFinite(Date.parse(o.updatedAt)) ? new Date(o.updatedAt) : null;
   const section = (title: string, rows: [string, string][]) => <section className="report-block"><h2>{title}</h2><div className={`report-grid ${rows.length === 5 ? "report-grid-five" : ""}`}>{rows.map(([label, value]) => <div key={label}><span>{label}</span><b dir="ltr">{value}</b></div>)}</div></section>;
   return <article className="station-report" dir="rtl">

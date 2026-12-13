@@ -4,7 +4,7 @@ import logo from "@/assets/actes-logo.png";
 import { batteryBand, flowDirection, flowDuration, flowNumber, flowSummary, isYemenNight, type FlowReadings } from "./station-utils";
 
 import { stationText } from "./station-units";
-import { isLoadSupplied } from "@/lib/telemetry/alerts";
+import { isLoadSupplied, hasEnergyActivity } from "@/lib/telemetry/alerts";
 
 type P = FlowReadings & { report?: boolean; updatedAt?: string | null | undefined; source?: string; state?: number | undefined; alarm?: { message: string; level: number } | undefined; alarmsKnown?: boolean | undefined };
 const power = (v: number | null) => stationText(v == null ? null : Math.abs(v), "kW");
@@ -79,7 +79,7 @@ export function PowerFlow({ report = false, state, alarm, alarmsKnown, updatedAt
         </g>;
       })}
       {node(152, 0, "الألواح", r.pvKw, <PanelNode kw={r.pvKw} night={night} />, "solar", r.pvKw === 0 ? night ? "لا يوجد توليد · ليلاً" : "لا يوجد توليد الآن" : undefined, 116)}
-      <foreignObject x="152" y="178" width="116" height="100"><InverterNode state={state} alarm={alarm} alarmsKnown={alarmsKnown} supplied={isLoadSupplied(r.loadKw, updatedAt)} /></foreignObject>
+      <foreignObject x="152" y="178" width="116" height="100"><InverterNode state={state} alarm={alarm} alarmsKnown={alarmsKnown} supplied={isLoadSupplied(r.loadKw, updatedAt) || (!alarm && state !== 3 && hasEnergyActivity({ ts: updatedAt || "", pv_kw: r.pvKw, load_kw: r.loadKw, grid_kw: r.gridKw, battery_kw: r.batteryKw, gen_kw: r.genKw }))} /></foreignObject>
       {node(316, 175, "الأحمال", r.loadKw, <Home className="flow-node-icon" />, "load")}
       {node(0, 175, "الشبكة", r.gridKw, <UtilityPole className="flow-node-icon" />, "grid", r.gridKw == null ? undefined : r.gridKw < 0 ? "شراء من الشبكة" : r.gridKw > 0 ? "تصدير للشبكة" : "خاملة")}
       {node(152, 348, "البطارية", r.batteryKw, <BatteryGauge soc={r.soc} />, "battery", <><span className={`flow-charge-level flow-soc-${batteryBand(r.soc)}`}>مستوى الشحن <b dir="ltr">{flowNumber(r.soc)}{r.soc != null && Number.isFinite(r.soc) ? "%" : ""}</b></span>{r.batteryKw != null && Number.isFinite(r.batteryKw) && <span>{r.batteryKw < 0 ? "تفريغ" : r.batteryKw > 0 ? "شحن" : "خمول"}</span>}</>, 116, 112)}

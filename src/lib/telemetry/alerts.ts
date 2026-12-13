@@ -6,7 +6,7 @@ export const ALERT_LABELS: Record<AlertKind, string> = {
   low_output: "الإنتاج أقل من المتوقع — يُقترح تنظيف الألواح",
   battery_upgrade: "البطارية تنفد مبكراً — فرصة لزيادة سعة التخزين",
 };
-export const OFFLINE_HOURS = 6;
+export const OFFLINE_HOURS = 24;
 /** A successful request with only null channels is not a measurement; zero is measured. */
 export function hasTelemetryMeasurement(...values: (number | null | undefined)[]): boolean {
   return values.some(value => value != null && Number.isFinite(value));
@@ -57,9 +57,23 @@ export const EMPTY_SOC = 20;
 /** Red alerts stop the system and notify the customer; the rest are orange, informational only. */
 export const isCriticalAlert = (kind: string) => kind === "fault" || kind === "offline";
 
-/** Shared list/assistant classification, independent of provider request success. */
-export function stationState(reading: { load_kw: number | null; ts: string; pv_kw: number | null; grid_kw: number | null; soc: number | null; battery_v: number | null; day_pv_kwh: number | null } | null | undefined, seen: string | null, critical: boolean, now = Date.now()): "ok" | "alert" | "offline" {
+export type StationReading = { load_kw?: number | null; ts: string; pv_kw?: number | null; grid_kw?: number | null; battery_kw?: number | null; gen_kw?: number | null; soc?: number | null; battery_v?: number | null; day_pv_kwh?: number | null };
+
+/** Measured power activity, never inferred from battery charge or historical energy. */
+export function hasEnergyActivity(reading: StationReading | null | undefined, now = Date.now()): boolean {
+  if (!reading) return false;
+  const age = now - Date.parse(reading.ts);
+  if (!Number.isFinite(age) || age < 0 || age >= OFFLINE_HOURS * 3.6e6) return false;
+  const positive = (v: number | null | undefined) => v != null && Number.isFinite(v) && v > 0;
+  const bidirectional = (v: number | null | undefined) => v != null && Number.isFinite(v) && v !== 0;
+  return positive(reading.pv_kw) || positive(reading.load_kw) || positive(reading.gen_kw)
+    || bidirectional(reading.grid_kw) || bidirectional(reading.battery_kw);
+}
+
+/** Shared classification: power activity + dated reading; supplied loads override source faults. */
+export function stationState(reading: StationReading | null | undefined, _seen: string | null, critical: boolean, now = Date.now()): "ok" | "alert" | "offline" {
   if (isLoadSupplied(reading?.load_kw, reading?.ts, now)) return "ok";
-  if (reading && !hasTelemetryMeasurement(reading.pv_kw, reading.load_kw, reading.grid_kw, reading.soc, reading.battery_v, reading.day_pv_kwh)) return "offline";
-  return critical ? "alert" : seen && now - Date.parse(seen) < OFFLINE_HOURS * 3.6e6 ? "ok" : "offline";
+  if (reading && !hasTelemetryMeasurement(reading.pv_kw, reading.load_kw, reading.grid_kw, reading.battery_kw, reading.gen_kw, reading.soc, reading.battery_v, reading.day_pv_kwh)) return "offline";
+  if (critical) return "alert";
+  return hasEnergyActivity(reading, now) ? "ok" : "offline";
 }
