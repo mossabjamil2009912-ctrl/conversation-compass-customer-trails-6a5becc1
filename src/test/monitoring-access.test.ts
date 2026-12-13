@@ -32,7 +32,7 @@ describe("password-free station monitoring", () => {
   });
   it("routes active Deye stations through the same verified read-only access", async () => {
     state.brand = "deye";
-    await expect(invoke(stationView, { publicRead: true, systemId: "id", part: "overview" })).resolves.toEqual({ ok: true, overview: { name: "Deye", powerKw: null } });
+    await expect(invoke(stationView, { publicRead: true, systemId: "id", part: "overview" })).resolves.toEqual({ ok: true, overview: { name: "Deye", powerKw: null, address: "", lat: null, lng: null } });
   });
   it("rejects inactive Deye stations before reading their data", async () => {
     state.brand = "deye"; state.active = false;

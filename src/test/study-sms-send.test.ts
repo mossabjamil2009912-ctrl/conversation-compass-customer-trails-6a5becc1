@@ -56,7 +56,7 @@ describe("study SMS dispatch", () => {
 
   it("never sends a link before the system PDF is uploaded", async () => {
     prepare();
-    mocks.list.mockResolvedValue({ data: [] });
+    mocks.download.mockResolvedValue({ data: null });
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(send({ data: { code: "abcdefgh", origin: "https://example.com" } })).rejects.toThrow();

@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Preserve the imported ACTES feature modules and file-based routes; this migration retains the original user experience.
+- Keep n8n calls in `src/lib/n8n.server.ts` through the linked workspace connector, after caller verification; credentials must never enter browser code.
+- Re-upload imported asset pointers into this project's asset storage and update all references; pointers belong to their source project.
+- Keep original custom access boundaries until account exports permit a verified Cloud identity migration; never infer account ownership from a name or phone alone.
+- Keep external schedules and caller cutover inactive until explicitly approved; importing code must not trigger messages or change live workflows.

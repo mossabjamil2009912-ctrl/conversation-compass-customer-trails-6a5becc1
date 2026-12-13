@@ -14,14 +14,12 @@ export async function askAI(opts: {
       model: "openai/gpt-6-astra",
       instructions: opts.instructions,
       input: opts.input,
-      store: false,
       reasoning: { effort: "low" },
       ...(opts.schema ? {text: {format: {type: "json_schema" as const, name: opts.schema.name, strict: true, schema: opts.schema.schema}}} : {}),
     });
     let out = "";
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") out += event.delta;
-      if (event.type === "response.failed" || event.type === "error") throw new AiError(500, "تعذر إكمال الإجابة");
     }
     return out.trim();
   } catch (error) {

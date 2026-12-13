@@ -15,6 +15,13 @@
       "when": 1797185571196,
       "tag": "0001_import_actes_sanitized_records",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797186109443,
+      "tag": "0002_protect_actes_storage",
+      "breakpoints": true
     }
   ]
 }

@@ -5,22 +5,22 @@
       "capability": "code",
       "source": "src",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Copy and verify original application"
+      "status": "verified",
+      "next_action": "Original ACTES screens and routes imported; representative sales/catalog CRUD verified."
     },
     {
       "capability": "schema",
       "source": "drizzle/migrations",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Apply schema to Lovable Cloud"
+      "status": "verified",
+      "next_action": "33 original application tables plus catalog_sync_skips applied with private access."
     },
     {
       "capability": "records",
       "source": "data/backup",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Import sanitized JSON snapshots"
+      "status": "verified",
+      "next_action": "Sanitized supplied snapshot imported; customers=81, messages=2320, catalog_items=181, catalogs=64, user_team=5 checked."
     },
     {
       "capability": "auth identities",
@@ -33,29 +33,29 @@
       "capability": "authorization",
       "source": "custom password and quote sessions",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Preserve boundaries and verify migration auth"
+      "status": "partial",
+      "next_action": "Original admin password and encrypted quote boundaries preserved; Cloud identity migration awaits account export with verified emails."
     },
     {
       "capability": "uploaded file bytes",
       "source": "923 asset pointers and public files",
       "outcome": "transfer",
-      "status": "in_progress",
-      "next_action": "Download original assets and reupload"
+      "status": "partial",
+      "next_action": "923 pointer assets and additional large PDF transferred; 125 private catalog files restored. Private chat/study/engineer attachments need original export."
     },
     {
       "capability": "external providers",
       "source": "n8n, SMS, Deye, Solis, Firebase, AI, GitHub",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Connect and configure credentials"
+      "status": "partial",
+      "next_action": "n8n connection/API verified and original send/media paths found; SMS/Deye/Solis/Firebase need original service credentials; AI retained but not billed/tested."
     },
     {
       "capability": "public endpoints",
       "source": "src/routes/api/public",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Verify caller checks"
+      "status": "partial",
+      "next_action": "Source endpoints retained with original caller/token checks. No live message or paid provider path exercised."
     },
     {
       "capability": "callbacks",
@@ -68,8 +68,8 @@
       "capability": "webhooks",
       "source": "n8n workflow exports",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Verify webhook paths without sending messages"
+      "status": "partial",
+      "next_action": "actes-send and actes-media verified in existing active workflows; server calls use linked gateway. No actual WhatsApp delivery tested."
     },
     {
       "capability": "schedules",
@@ -82,8 +82,8 @@
       "capability": "secrets",
       "source": "source .env excluded",
       "outcome": "configure",
-      "status": "blocked",
-      "next_action": "Secure setup of required secrets"
+      "status": "partial",
+      "next_action": "Admin password, bot secret and generated encrypted session secret configured; other retained providers await secure credential setup."
     },
     {
       "capability": "cutover",
@@ -96,8 +96,10 @@
       "capability": "verification",
       "source": "browser and tests",
       "outcome": "verify",
-      "status": "pending",
-      "next_action": "Exercise source screens and tests"
+      "status": "partial",
+      "next_action": "650 tests/108 files passed; build OK; browser sales/catalog/mobile and temporary create/read/update/delete passed. Provider/auth-user verification remains blocked."
     }
-  ]
+  ],
+  "code_migration": "ready",
+  "migration_complete": false
 }

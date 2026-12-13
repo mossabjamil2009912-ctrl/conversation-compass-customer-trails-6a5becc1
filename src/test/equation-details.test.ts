@@ -8,8 +8,8 @@ const items = [
   { key: "mc4_connector", name: "MC4", unit: null, price: 1, category: "accessories" },
 ];
 describe("equation details", () => {
-  it("shows the same string count as the quote equations", () => {
-    const rows = explainEquations([{ key: "INV_DEYE_12K_3P", name: "Deye 12K ثري فاز", qty: 1 }, { key: "PNL", name: "Panel 720W", qty: 20 }, { key: "mc4_connector", name: "MC4", qty: 2 }], items, { need: 80 }, DEFAULT_FORMULAS);
+  it("uses the general string limit when model-specific limits are not configured", () => {
+    const rows = explainEquations([{ key: "INV_DEYE_12K_3P", name: "Deye 12K ثري فاز", qty: 1 }, { key: "PNL", name: "Panel 720W", qty: 20 }, { key: "mc4_connector", name: "MC4", qty: 2 }], items, { need: 80 }, { ...DEFAULT_FORMULAS, pvLimits: {} });
     const s = stringCount(20, true, 1, DEFAULT_FORMULAS);
     expect(rows.find((r) => r.title === "السترنجات")?.result).toBe(`${s} سترنج`);
     expect(rows.find((r) => r.title === "قدرة الألواح المطلوبة")?.result).toBe("16 kWp");
@@ -87,15 +87,15 @@ describe("AC breaker details", () => {
     expect(breakers[0]?.amps).toBeCloseTo(56.9909, 4);
   });
 
-  it("mixed inverter capacities use each inverter's own branch current", () => {
+  it("requires independent review before explaining mixed inverter layouts", () => {
     const rows = explainEquations([
       { ...inverter, qty: 2 }, { key: "INV_DEYE_12K_3P", name: "Deye 12K ثري فاز", qty: 1 },
       { key: "PNL", name: "Panel 720W", qty: 98 }, { ...panel, qty: 1 },
     ], catalog, {}, { ...DEFAULT_FORMULAS, acThreeDiv: 658, acSafety: 1.25 });
     const branches = rows.flatMap((row) => row.breaker?.kind === "branch" ? [row.breaker] : []);
-    expect(branches.map((b) => b.qty)).toEqual([2, 1]);
-    expect(branches[0]?.amps).toBeCloseTo(56.9909, 4);
-    expect(branches[1]?.amps).toBeCloseTo(22.7964, 4);
-    expect(rows.find((row) => row.breaker?.kind === "main")?.breaker?.amps).toBeCloseTo(136.7781, 4);
+    expect(branches).toEqual([]);
+    const layout = rows.find((row) => row.title === "السترنجات");
+    expect(layout?.result).toBe("توزيع غير صالح — يحتاج مراجعة");
+    expect(layout?.steps).toContain("توزيع الإنفرترات المختلفة يحتاج مراجعة مستقلة لكل موديل");
   });
 });

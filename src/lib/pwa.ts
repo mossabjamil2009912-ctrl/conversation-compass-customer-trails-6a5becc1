@@ -18,6 +18,7 @@ function isPreviewHost(hostname: string): boolean {
   ) {
     return true;
   }
+  if (/^project--.+-dev\.(lovable\.app|gpt-eng\.com|gptengineer\.run)$/.test(h)) return true;
   const label = h.split(".")[0] ?? "";
   return PREVIEW_SUFFIXES.some((s) => h.endsWith(s)) && PREVIEW_LABEL_RE.test(label);
 }
