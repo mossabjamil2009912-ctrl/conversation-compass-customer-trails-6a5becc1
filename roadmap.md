@@ -4,7 +4,7 @@
 تم نقل بيانات المشروع والكتالوجات. اتصالات مساحة العمل السابقة لا تنطبق بعد النقل إلى مساحة العمل الجديدة.
 
 ## New workspace connections
-- [ ] Reconnect GitHub API after the latest workspace move; awaiting fresh authorization and access verification.
+- [x] Reconnected GitHub API after the latest workspace move; verified the linked account with a successful access check. This does not configure Git sync.
 - [ ] Connect n8n in the new workspace: connection card declined; awaiting user authorization. Do not activate workflows or send messages.
 
 ## تصحيح تنبيه المحطات
