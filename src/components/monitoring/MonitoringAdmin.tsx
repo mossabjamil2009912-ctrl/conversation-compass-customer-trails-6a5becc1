@@ -23,7 +23,7 @@ import actesDefault from "@/assets/actes-station-default.png.asset.json";
 
 /** Preserve dedicated station logos; otherwise use the owner's uploaded ACTES wordmark. */
 const StationMark = ({ id, name, brand, size }: { id: string; name: string; brand: Brand; size: "sm" | "lg" }) =>
-  <img src={STATION_PHOTOS[id] ?? actesDefault.url} alt={`شعار ${name}`} width={size === "sm" ? 56 : 64} height={size === "sm" ? 56 : 64} className={`station-${brand} ${size === "sm" ? "h-14 w-14 rounded-full" : "h-16 w-16 rounded-lg"} shrink-0 border-2 object-contain`} style={{ borderColor: "var(--station-brand)" }} />;
+  <img src={STATION_PHOTOS[id] ?? actesDefault.url} alt={`شعار ${name}`} width={size === "sm" ? 56 : 64} height={size === "sm" ? 56 : 64} className={`station-${brand} station-mark-glow ${size === "sm" ? "h-14 w-14 rounded-full" : "h-16 w-16 rounded-lg"} shrink-0 border-2 object-contain`} />;
 
 const STATION_PHOTOS: Record<string, string> = {
   "667af24a-6de6-4916-88fc-b1447798adec": zhamranPhoto.url,

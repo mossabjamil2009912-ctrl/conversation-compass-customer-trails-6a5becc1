@@ -465,3 +465,23 @@ body:has(.energy-flow) .app-watermark img { opacity: calc(var(--watermark-opacit
 .station-brand-count { background: var(--station-brand-soft); color: var(--station-brand); }
 .station-list-card { border-inline-start: 3px solid var(--station-brand-line); }
 .station-brand-label { color: var(--station-brand); }
+
+/* Breathe between the brand color and a luminous tint without moving the logo. */
+.station-mark-glow {
+  border-color: var(--station-brand);
+  animation: station-mark-glow 2.8s ease-in-out infinite;
+}
+@keyframes station-mark-glow {
+  0%, 100% {
+    border-color: var(--station-brand);
+    box-shadow: 0 0 2px color-mix(in oklch, var(--station-brand) 25%, transparent);
+  }
+  50% {
+    border-color: color-mix(in oklch, var(--station-brand) 60%, white);
+    box-shadow: 0 0 6px color-mix(in oklch, var(--station-brand) 65%, transparent),
+      0 0 12px color-mix(in oklch, var(--station-brand) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-mark-glow { animation: none; }
+}
