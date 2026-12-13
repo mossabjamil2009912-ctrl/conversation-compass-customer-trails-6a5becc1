@@ -157,6 +157,7 @@ const persister = createAsyncStoragePersister({
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const isPortal = useRouterState({ select: state => state.location.pathname.startsWith("/station/") });
+  const isNoc = useRouterState({ select: state => state.location.pathname === "/noc" });
   useEffect(() => {
     if (isPortal) return;
     void registerOfflineWorker();
@@ -199,8 +200,8 @@ function RootComponent() {
     <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 30 * 24 * 60 * 60_000, buster: __APP_VERSION__, dehydrateOptions: { shouldDehydrateQuery: query => query.state.status === "success" && !query.meta?.["private"] && !query.queryKey.some(key => typeof key === "string" && (key.startsWith("portal:") || key === "station-portal")) } }}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      {!isPortal && <AssistantBubble />}
-      {!isPortal && <UpdateGate />}
+      {!isPortal && !isNoc && <AssistantBubble />}
+      {!isPortal && !isNoc && <UpdateGate />}
     </PersistQueryClientProvider>
   );
 }

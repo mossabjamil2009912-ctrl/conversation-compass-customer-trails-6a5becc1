@@ -14,6 +14,7 @@ import { Route as ActsRouteImport } from './routes/acts'
 import { Route as CatalogsRouteImport } from './routes/catalogs'
 import { Route as CustomerRouteImport } from './routes/customer'
 import { Route as EngineersRouteImport } from './routes/engineers'
+import { Route as NocRouteImport } from './routes/noc'
 import { Route as UserRouteImport } from './routes/user'
 import { Route as ActsIndexRouteImport } from './routes/acts.index'
 import { Route as ActsAddRouteImport } from './routes/acts_.add'
@@ -71,6 +72,11 @@ const CustomerRoute = CustomerRouteImport.update({
 const EngineersRoute = EngineersRouteImport.update({
   id: '/engineers',
   path: '/engineers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NocRoute = NocRouteImport.update({
+  id: '/noc',
+  path: '/noc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserRoute = UserRouteImport.update({
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
   '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts/add': typeof ActsAddRoute
   '/acts/join': typeof ActsJoinRoute
@@ -292,6 +299,7 @@ export interface FileRoutesByTo {
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
   '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts/add': typeof ActsAddRoute
   '/acts/join': typeof ActsJoinRoute
@@ -333,6 +341,7 @@ export interface FileRoutesById {
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
   '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts_/add': typeof ActsAddRoute
   '/acts_/join': typeof ActsJoinRoute
@@ -375,6 +384,7 @@ export interface FileRouteTypes {
     | '/catalogs'
     | '/customer'
     | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts/add'
     | '/acts/join'
@@ -414,6 +424,7 @@ export interface FileRouteTypes {
     | '/catalogs'
     | '/customer'
     | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts/add'
     | '/acts/join'
@@ -454,6 +465,7 @@ export interface FileRouteTypes {
     | '/catalogs'
     | '/customer'
     | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts_/add'
     | '/acts_/join'
@@ -495,6 +507,7 @@ export interface RootRouteChildren {
   CatalogsRoute: typeof CatalogsRoute
   CustomerRoute: typeof CustomerRoute
   EngineersRoute: typeof EngineersRoute
+  NocRoute: typeof NocRoute
   UserRoute: typeof UserRoute
   ActsAddRoute: typeof ActsAddRoute
   ActsJoinRoute: typeof ActsJoinRoute
@@ -563,6 +576,13 @@ declare module '@tanstack/react-router' {
       path: '/engineers'
       fullPath: '/engineers'
       preLoaderRoute: typeof EngineersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/noc': {
+      id: '/noc'
+      path: '/noc'
+      fullPath: '/noc'
+      preLoaderRoute: typeof NocRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user': {
@@ -817,6 +837,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogsRoute: CatalogsRoute,
   CustomerRoute: CustomerRoute,
   EngineersRoute: EngineersRoute,
+  NocRoute: NocRoute,
   UserRoute: UserRoute,
   ActsAddRoute: ActsAddRoute,
   ActsJoinRoute: ActsJoinRoute,

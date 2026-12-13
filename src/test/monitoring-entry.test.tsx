@@ -8,6 +8,7 @@ vi.mock("@/lib/monitoring.functions", () => ({ publicSystems: api.public, adminS
  adminLinkCustomer: api.mutation, adminRemoveSystem: api.mutation, adminSaveSystem: api.mutation, adminTestSystem: api.mutation }));
 vi.mock("@/lib/use-back-layer", () => ({ useBackLayer: () => {} }));
 vi.mock("@/components/monitoring/station/StationView", () => ({ StationView: () => null }));
+vi.mock("@/components/monitoring/StationPortalShare", () => ({ StationPortalShare: () => null }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 it("places بقالة الريان with entirely empty readings in stopped even with a recent request timestamp", async () => {
  const ts = new Date().toISOString();

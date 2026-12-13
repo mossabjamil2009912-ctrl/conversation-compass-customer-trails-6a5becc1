@@ -1070,6 +1070,33 @@ export type Database = {
           },
         ]
       }
+      station_noc_metadata: {
+        Row: {
+          city: string
+          system_id: string
+          vital: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          system_id: string
+          vital?: boolean
+        }
+        Update: {
+          city?: string
+          system_id?: string
+          vital?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "station_noc_metadata_system_id_fkey"
+            columns: ["system_id"]
+            isOneToOne: true
+            referencedRelation: "monitored_systems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       station_portal_links: {
         Row: {
           created_at: string

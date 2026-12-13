@@ -104,6 +104,7 @@ export function AccessLogin({ onOk, directTitle }: { onOk: (mode: "user" | "admi
           }}><Icon />{sectionLabels[item]}</Button>;
         })}
         <Button variant="outline" className="h-14 justify-start px-5" disabled={busy} onClick={() => void openMonitoring()}><Activity />متابعة محطات العملاء</Button>
+        <Button variant="outline" className="h-14 justify-start px-5" asChild><Link to="/noc"><Activity />غرفة عمليات أكتس</Link></Button>
         <Button variant={section === 'admin' ? 'default' : 'outline'} className="h-14 justify-start px-5" aria-pressed={section === 'admin'} disabled={busy} onClick={() => { setSection('admin'); setPassword(rememberedAdmin() ?? ''); setUserPath(null); setHubView(null); setError(''); }}><ShieldCheck />{sectionLabels.admin}</Button>
       </div>}
       {section === 'user' && !userPath && !hubView && !busy && <div className="grid grid-cols-2 gap-2">
