@@ -21,7 +21,7 @@ it("keeps stations with supplied loads in the working list despite grid faults o
  });
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
  render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>);
- fireEvent.click(await screen.findByRole("button", { name: /Solis/ }));
+ fireEvent.click(await screen.findByRole("button", { name: "Solis" }));
  expect(await screen.findByRole("button", { name: /battery-powered/ })).toBeTruthy();
  expect(screen.getByRole("button", { name: /grid-powered/ })).toBeTruthy();
  expect(screen.queryByRole("button", { name: /not-supplied/ })).toBeNull();
@@ -50,7 +50,7 @@ it("main list shows only working stations; stopped and red ones live in their ow
   latest: [], days: [], alerts: [{ id: "fault", system_id: "fault-third", kind: "fault", detail: "" }, { id: "low", system_id: "orange-fourth", kind: "low_output", detail: "" }],
  });
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: /Solis/ }));
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: "Solis" }));
  const stationOrder = () => screen.getAllByRole("button").filter(b => /healthy-first|offline-second|fault-third|orange-fourth/.test(b.textContent ?? "")).map(b => b.textContent?.match(/healthy-first|offline-second|fault-third|orange-fourth/)?.[0]);
  await waitFor(() => expect(stationOrder()).toEqual(["healthy-first", "orange-fourth"]));
  fireEvent.click(screen.getByRole("button", { name: /متوقفة/ }));
@@ -62,7 +62,7 @@ it("main list shows only working stations; stopped and red ones live in their ow
 it("shows failure details only under the alert filter", async () => {
  api.public.mockResolvedValue({ systems: [{ id: "f", last_seen_at: null, customer_name: "f", customer_phone: "", brand: "solis", station_id: "f" }], latest: [], days: [], alerts: [{ id: "a", system_id: "f", kind: "fault", detail: "عطل الإنفرتر" }] });
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: /Solis/ }));
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: "Solis" }));
  await screen.findByRole("button", { name: /^تنبيه/ });
  expect(screen.queryByText("عطل الإنفرتر")).toBeNull();
  fireEvent.click(screen.getByRole("button", { name: /^تنبيه/ }));
@@ -82,7 +82,7 @@ it("reads updated measurements after closing a station", async () => {
  const data = (pv_kw: number, soc: number) => ({ systems: [{ id: "s", customer_name: "station", customer_phone: "", brand: "solis", station_id: "s", last_seen_at: new Date().toISOString() }], latest: [{ system_id: "s", pv_kw, soc, day_pv_kwh: 0.1, ts: "2026-12-11T03:11:20.367Z" }], days: [], alerts: [] });
  api.public.mockResolvedValueOnce(data(0, 32)).mockResolvedValue(data(4.4, 29));
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: /Solis/ }));
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>); fireEvent.click(await screen.findByRole("button", { name: "Solis" }));
  const card = await screen.findByRole("button", { name: /station/ });
  expect(card.textContent).toContain("32 %");
  fireEvent.click(card);
@@ -90,5 +90,30 @@ it("reads updated measurements after closing a station", async () => {
  await waitFor(() => expect(screen.getByRole("button", { name: /station/ }).textContent).toContain("4.4 kW"));
  expect(screen.getByRole("button", { name: /station/ }).textContent).toContain("29 %");
  expect(api.public).toHaveBeenCalledTimes(2);
+ client.clear();
+});
+
+it("All shows both brands immediately and switches between brands without a separate screen", async () => {
+ const ts = new Date().toISOString();
+ api.public.mockResolvedValue({
+  systems: [
+   { id: "s", last_seen_at: ts, customer_name: "solis-station", customer_phone: "", brand: "solis", station_id: "s" },
+   { id: "d", last_seen_at: ts, customer_name: "deye-station", customer_phone: "", brand: "deye", station_id: "d" },
+  ], latest: [], days: [], alerts: [],
+ });
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>);
+ expect(await screen.findByRole("button", { name: /solis-station/ })).toBeTruthy();
+ expect(screen.getByRole("button", { name: /deye-station/ })).toBeTruthy();
+ expect(screen.getByRole("button", { name: "All" }).getAttribute("aria-pressed")).toBe("true");
+ fireEvent.click(screen.getByRole("button", { name: "Solis" }));
+ expect(screen.getByRole("button", { name: /solis-station/ })).toBeTruthy();
+ expect(screen.queryByRole("button", { name: /deye-station/ })).toBeNull();
+ fireEvent.click(screen.getByRole("button", { name: "Deye" }));
+ expect(screen.getByRole("button", { name: /deye-station/ })).toBeTruthy();
+ expect(screen.queryByRole("button", { name: /solis-station/ })).toBeNull();
+ fireEvent.click(screen.getByRole("button", { name: "All" }));
+ expect(screen.getByRole("button", { name: /solis-station/ })).toBeTruthy();
+ expect(screen.getByRole("button", { name: /deye-station/ })).toBeTruthy();
  client.clear();
 });

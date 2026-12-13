@@ -39,3 +39,5 @@ use the editor.
 - Keep the station-logo fallback and card watermark conditional on absence of a dedicated station logo, so existing customer branding remains unchanged.
 - Use the station brand color token for logo borders in both the list and detail header, so each frame follows its inverter brand consistently.
 - Keep station frame glow in shared CSS using brand tokens and respect reduced motion; animate only the border and shadow to preserve logo appearance and layout.
+
+- Keep brand selection inline above the monitoring list, with a combined All view; switching brands must not require a separate selection screen.

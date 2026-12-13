@@ -49,7 +49,6 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   const [msg, setMsg] = useState(""), [search, setSearch] = useState("");
   const closeStation = () => { setOpen(null); void qc.invalidateQueries({ queryKey: [readOnly ? "public-systems" : "admin-systems"] }); };
   useBackLayer(adding || open !== null, () => { setAdding(false); if (open !== null) closeStation(); });
-  useBackLayer(brandF !== null && open === null && !adding, () => setBrandF(null));
   const link = { pw, brand: form.brand, stationId: form.stationId, serial: form.serial };
   const tryIt = useMutation({ mutationFn: () => test({ data: link }), onSuccess: (r) => setMsg(r.ok ? `تم الاتصال ✓ — الإنتاج الآن ${stationText(r.reading.pvKw, "kW")}، البطارية ${r.reading.soc ?? "—"}٪` : `فشل الاتصال: ${r.error}`) });
   const keep = useMutation({
@@ -68,19 +67,16 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   };
   const warnOf = (id: string) => (d?.alerts ?? []).some((a) => a.system_id === id && !isCriticalAlert(a.kind));
   const label: Record<Filter, string> = { all: "الكل", ok: "تعمل", alert: "تنبيه", offline: "غير متصلة" };
-  const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && s.brand === brandF && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => Number(stateOf(a.id, a.last_seen_at) === "offline") - Number(stateOf(b.id, b.last_seen_at) === "offline"));
-  const bs = (d?.systems ?? []).filter((s) => s.brand === brandF);
+  const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && (brandF === null || s.brand === brandF) && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => Number(stateOf(a.id, a.last_seen_at) === "offline") - Number(stateOf(b.id, b.last_seen_at) === "offline"));
+  const bs = (d?.systems ?? []).filter((s) => brandF === null || s.brand === brandF);
   const totalDay = measuredTotal(bs.map(s => d?.latest.find(r => r.system_id === s.id)?.day_pv_kwh));
   const value = stationText;
   const sel = d?.systems.find((s) => s.id === open);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
   return <div dir="rtl" className="mx-auto grid w-full max-w-2xl gap-3 p-3">
-    {brandF === null ? <div role="group" aria-label="الماركة" className="grid grid-cols-1 gap-4 py-6 sm:grid-cols-2">
-      {(["solis", "deye"] as Brand[]).map((b) => { const n = (d?.systems ?? []).filter((s) => s.brand === b).length; return <Button variant="outline" key={b} type="button" onClick={() => { setBrandF(b); setFilter("all"); setSearch(""); }} className={`station-${b} station-brand-filter !grid h-36 place-content-center gap-2 rounded-3xl border-2 shadow-md transition-transform active:scale-[0.98]`}><span dir="ltr" className="text-4xl font-extrabold tracking-wide">{b === "solis" ? "Solis" : "Deye"}</span><span className="station-brand-count mx-auto rounded-full px-3 py-0.5 text-sm font-bold">{n} محطة</span></Button>; })}
-    </div> : <>
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
-      <Button variant="ghost" type="button" onClick={() => setBrandF(null)}>→ رجوع</Button>
-      <span dir="ltr" className={`station-${brandF} station-brand-label text-end text-xl font-extrabold`}>{brandF === "solis" ? "Solis" : "Deye"}</span>
+    <div role="group" aria-label="الماركة" className="grid grid-cols-3 gap-2">
+      <Button variant="outline" type="button" aria-label="All" aria-pressed={brandF === null} onClick={() => { setBrandF(null); setFilter("all"); }} className={`h-9 min-w-0 gap-1.5 rounded-xl border-2 px-2 text-sm font-bold ${brandF === null ? "border-primary bg-primary/10 text-primary" : "border-border"}`}><span dir="ltr">All</span><span className="text-xs">{d?.systems.length ?? 0}</span></Button>
+      {(["solis", "deye"] as Brand[]).map((b) => { const n = (d?.systems ?? []).filter((s) => s.brand === b).length; return <Button variant="outline" key={b} type="button" aria-label={b === "solis" ? "Solis" : "Deye"} aria-pressed={brandF === b} onClick={() => { setBrandF(b); setFilter("all"); }} className={`station-${b} station-brand-filter h-9 min-w-0 gap-1.5 rounded-xl border-2 px-2 text-sm font-bold`}><span dir="ltr">{b === "solis" ? "Solis" : "Deye"}</span><span className="station-brand-count rounded-full px-1.5 text-xs">{n}</span></Button>; })}
     </div>
     <Input aria-label="بحث" placeholder={readOnly ? "بحث باسم المحطة" : "بحث باسم المحطة أو الجوال"} value={search} onChange={(e) => setSearch(e.target.value)} />
     {d && <div className="grid grid-cols-5 gap-1.5 text-center">
@@ -98,7 +94,6 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
         </Button>
         {filter === "alert" && alerts.length > 0 && <div className="border-t border-border px-3 py-2 text-xs text-destructive">{alerts.map(a => <p key={a.id} className="break-words">{a.detail || a.kind}</p>)}</div>}
       </div>; })}
-    </>}
     {adding && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={() => setAdding(false)}>
       <div className="grid w-full max-w-sm gap-2 rounded-2xl bg-background p-4" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold">ربط منظومة عميل</h2>
