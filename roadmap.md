@@ -45,3 +45,8 @@
 - [ ] تقرير وطلب صيانة أو تنظيف محفوظ لدى الدعم.
 - [ ] فحص الأمان والشاشة والتقرير وحفظ التغييرات.
 - [ ] توجيه الطلب إلى واتساب؛ بانتظار رقم أكتس من المستخدم.
+
+## Latest workspace move
+- [ ] Connect Firebase Cloud Messaging afresh.
+- [ ] Connect GitHub API afresh; separate from Git sync.
+- [ ] Connect n8n afresh; do not run or activate workflows.
