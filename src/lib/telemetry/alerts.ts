@@ -56,3 +56,10 @@ export const EMPTY_SOC = 20;
 
 /** Red alerts stop the system and notify the customer; the rest are orange, informational only. */
 export const isCriticalAlert = (kind: string) => kind === "fault" || kind === "offline";
+
+/** Shared list/assistant classification, independent of provider request success. */
+export function stationState(reading: { load_kw: number | null; ts: string; pv_kw: number | null; grid_kw: number | null; soc: number | null; battery_v: number | null; day_pv_kwh: number | null } | null | undefined, seen: string | null, critical: boolean, now = Date.now()): "ok" | "alert" | "offline" {
+  if (isLoadSupplied(reading?.load_kw, reading?.ts, now)) return "ok";
+  if (reading && !hasTelemetryMeasurement(reading.pv_kw, reading.load_kw, reading.grid_kw, reading.soc, reading.battery_v, reading.day_pv_kwh)) return "offline";
+  return critical ? "alert" : seen && now - Date.parse(seen) < OFFLINE_HOURS * 3.6e6 ? "ok" : "offline";
+}

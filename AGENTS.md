@@ -46,3 +46,4 @@ use the editor.
 - Use the shared station-working style for operational status labels, independent of application and inverter brand colors, so working stations remain visibly green.
 - Reject all-empty or undated telemetry during polling and classify stored all-empty readings as stopped; a request timestamp must never imply a working station.
 - Keep the monitoring entry button on the main screen only, not in either Paths Hub menu, to avoid duplicate navigation; preserve restored views and access checks.
+- Use the shared stationState classifier for list and assistant saved snapshots; summarize every authorized station with timestamps, bound database concurrency, and reserve vendor lookups for one explicitly named station with saved-data fallback.
