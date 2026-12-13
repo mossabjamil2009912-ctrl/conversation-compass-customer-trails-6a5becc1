@@ -494,3 +494,14 @@ body:has(.energy-flow) .app-watermark img { opacity: calc(var(--watermark-opacit
 @media (prefers-reduced-motion: reduce) {
   .station-mark-glow { animation: none; }
 }
+
+/* Desktop zoom reflows the content rather than cropping a scaled screenshot. */
+.station-display { min-width: 0; }
+.station-display-content { min-width: 0; }
+@media (min-width: 1024px) {
+  .station-display { padding-bottom: 76px; }
+  .station-display-content { zoom: var(--station-zoom, 1); }
+  .station-overview { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .station-overview > * { min-width: 0; }
+  .station-overview .flow-scene { max-width: 560px; }
+}

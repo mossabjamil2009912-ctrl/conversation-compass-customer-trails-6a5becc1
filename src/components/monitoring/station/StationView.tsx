@@ -53,7 +53,7 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
   const [report, setReport] = useState<{ o: O; alarms: { message: string; level: number }[]; alarmsKnown: boolean } | null>(null);
   const hasIssue = danger || openAl.length > 0 || o?.state === 3;
   return <div dir="rtl" data-station-brand={brand} className={`station-view station-${brand} grid gap-3`}>
-    <div className="sticky top-0 z-10 -mx-1 grid gap-2 bg-background/95 px-1 pb-2 pt-1 backdrop-blur">
+    <div className="sticky top-0 z-10 -mx-1 grid gap-2 bg-background/95 px-1 pb-2 pt-1 backdrop-blur lg:mx-0">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 station-header rounded-xl border border-border bg-card px-3 py-2">
         <img src={logo} alt="ACTES" className="h-8 w-auto shrink-0" />
         <div className="min-w-0"><p className="break-words text-sm font-bold">{stationName}</p><span className="text-[10px] font-bold text-primary" dir="ltr">{source}</span><p className="truncate text-[11px] text-muted-foreground"><span dir="ltr">{stationText(o?.capacityKwp, "kWp")}</span> · آخر تحديث {o?.updatedAt ? new Date(o.updatedAt).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" }) : "—"}</p></div>
@@ -91,8 +91,9 @@ function Stat({ l, v, u, icon }: { l: string; v: string; u?: string; icon?: Reac
 }
 const G = "grid grid-cols-3 gap-1.5 sm:grid-cols-4";
 function Overview({ o, alarm, alarmsKnown, source }: { source: string; o: O; alarm: { message: string; level: number } | undefined; alarmsKnown: boolean }) {
-  return <div className="grid gap-4">
+  return <div className="station-overview grid gap-4">
     <PowerFlow source={source} updatedAt={o.updatedAt} pvKw={o.powerKw} loadKw={o.loadKw} gridKw={o.gridKw} batteryKw={o.batteryKw} genKw={o.genKw} soc={o.soc} state={o.state} alarm={alarm} alarmsKnown={alarmsKnown} />
+    <div className="grid min-w-0 content-start gap-4">
     <Section t="القراءة الحالية للمنظومة"><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Stat l="قدرة الألواح الآن" {...stationValue(o.powerKw, "kW")} /><Stat l="القدرة المغذية للأحمال الآن" {...stationValue(o.loadKw, "kW")} />
       <Stat l="إنتاج الألواح اليوم" {...stationValue(o.dayKwh, "kWh")} /><Stat l="شحن البطارية الآن" {...stationValue(o.soc, "%")} />
@@ -104,6 +105,7 @@ function Overview({ o, alarm, alarmsKnown, source }: { source: string; o: O; ala
       <Stat l="الاستهلاك" {...stationValue(o.dayLoadKwh, "kWh")} /><Stat l="شراء من الشبكة" {...stationValue(o.dayGridBuyKwh, "kWh")} /><Stat l="تصدير للشبكة" {...stationValue(o.dayGridSellKwh, "kWh")} />
       <Stat l="شحن البطارية" {...stationValue(o.dayBatChargeKwh, "kWh")} /><Stat l="تفريغ البطارية" {...stationValue(o.dayBatDischargeKwh, "kWh")} /><Stat l="سعة البطارية" {...stationValue(o.batteryCapacityKwh, "kWh")} />
     </div></Section>
+    </div>
   </div>;
 }
 function Charts({ get, id }: { get: Get; id: string }) {

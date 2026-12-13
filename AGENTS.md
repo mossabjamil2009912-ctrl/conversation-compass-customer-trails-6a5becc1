@@ -51,3 +51,4 @@ use the editor.
 - Limit station screens and reports to operational readings and condition; omit environmental and financial metrics to keep the customer focused on system performance.
 - Share per-inverter readings between station overview and report, preserving provider power semantics and unavailable battery counts; Deye device power is PV while Solis device power is AC output.
 - Use the shared Shadcn calendar with an isolated Arabic date label for station daily charts, avoiding browser-native date segment reordering on mobile.
+- Use StationDisplay for both staff and customer station screens: desktop-only reflowing zoom and unscaled controls preserve phone layout and PDF export.

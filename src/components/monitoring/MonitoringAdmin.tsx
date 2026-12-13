@@ -9,6 +9,7 @@ import { BRANDS, type Brand } from "@/lib/telemetry/types";
 import { useBackLayer } from "@/lib/use-back-layer";
 import { StationCustomerLink } from "./StationCustomerLink";
 import { StationView } from "./station/StationView";
+import { StationDisplay } from "./station/StationDisplay";
 
 import { stationText } from "./station/station-units";
 import actesDefault from "@/assets/actes-station-default.png.asset.json";
@@ -53,7 +54,7 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   const value = stationText;
   const sel = d?.systems.find((s) => s.id === open);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
-  return <div dir="rtl" className="mx-auto grid w-full max-w-2xl gap-3 p-3">
+  return <div dir="rtl" className="mx-auto grid w-full max-w-2xl gap-3 p-3 lg:max-w-none">
     <div role="group" aria-label="الماركة" className="grid grid-cols-3 gap-2">
       <Button variant="outline" type="button" aria-label="All" aria-pressed={brandF === null} onClick={() => { setBrandF(null); setFilter("all"); }} className={`h-9 min-w-0 gap-1.5 rounded-xl border-2 px-2 text-sm font-bold ${brandF === null ? "border-primary bg-primary/10 text-primary" : "border-border"}`}><span dir="ltr">All</span><span className="text-xs">{d?.systems.length ?? 0}</span></Button>
       {(["solis", "deye"] as Brand[]).map((b) => { const n = (d?.systems ?? []).filter((s) => s.brand === b).length; return <Button variant="outline" key={b} type="button" aria-label={b === "solis" ? "Solis" : "Deye"} aria-pressed={brandF === b} onClick={() => { setBrandF(b); setFilter("all"); }} className={`station-${b} station-brand-filter h-9 min-w-0 gap-1.5 rounded-xl border-2 px-2 text-sm font-bold`}><span dir="ltr">{b === "solis" ? "Solis" : "Deye"}</span><span className="station-brand-count rounded-full px-1.5 text-xs">{n}</span></Button>; })}
@@ -89,13 +90,13 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
         </div>
       </div>
     </div>}
-    {sel && d && <div className="fixed inset-0 z-50 overflow-y-auto bg-background p-4">
-      <div className="mx-auto grid max-w-2xl gap-3">
+    {sel && d && <div className="fixed inset-0 z-50 overflow-y-auto bg-background p-4 lg:p-6">
+      <StationDisplay><div className="mx-auto grid max-w-2xl gap-3 lg:max-w-none">
         <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><StationMark name={sel.customer_name || sel.station_id} brand={sel.brand === "deye" ? "deye" : "solis"} size="lg" /><h2 className="min-w-0 break-words font-bold">{sel.customer_name || sel.customer_phone}</h2></div><Button variant="ghost" className="shrink-0" onClick={closeStation}>إغلاق</Button></div>
         <StationView brand={sel.brand === "deye" ? "deye" : "solis"} systemId={sel.id} pw={pw} publicRead={readOnly} name={sel.customer_name || sel.station_id} customer={sel.customer_phone || undefined} tariff={Number(sel.tariff_per_kwh)} expectedDaily={sel.expected_daily_kwh == null ? null : Number(sel.expected_daily_kwh)} />
         {!readOnly && <StationCustomerLink key={sel.id} pw={pw} system={sel} onSaved={() => { void q.refetch(); }} />}
         {!readOnly && <Button variant="destructive" onClick={() => { if (confirm("إلغاء ربط هذه المنظومة؟")) del.mutate(sel.id); }}>إلغاء الربط</Button>}
-      </div>
+      </div></StationDisplay>
     </div>}
   </div>;
 }
