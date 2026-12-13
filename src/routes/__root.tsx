@@ -14,6 +14,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -155,7 +156,9 @@ const persister = createAsyncStoragePersister({
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isPortal = useRouterState({ select: state => state.location.pathname.startsWith("/station/") });
   useEffect(() => {
+    if (isPortal) return;
     void registerOfflineWorker();
     const embedded = isEmbeddedOrBypassed();
     const onOnline = () => {
@@ -190,14 +193,14 @@ function RootComponent() {
       window.removeEventListener("vite:preloadError", onPreload);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [queryClient]);
+  }, [queryClient, isPortal]);
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 30 * 24 * 60 * 60_000, buster: __APP_VERSION__ }}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 30 * 24 * 60 * 60_000, buster: __APP_VERSION__, dehydrateOptions: { shouldDehydrateQuery: query => query.state.status === "success" && !query.meta?.["private"] && !query.queryKey.some(key => typeof key === "string" && (key.startsWith("portal:") || key === "station-portal")) } }}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <AssistantBubble />
-      <UpdateGate />
+      {!isPortal && <AssistantBubble />}
+      {!isPortal && <UpdateGate />}
     </PersistQueryClientProvider>
   );
 }

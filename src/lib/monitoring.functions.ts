@@ -117,7 +117,7 @@ export const adminSyncDeye = createServerFn({ method: "POST" })
 /** Shared station view. Staff pass the dashboard password; customers only reach systems on their own phone. */
 export const stationView = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({
-    pw: Pw.optional(), publicRead: z.boolean().default(false), systemId: z.string().uuid(),
+    pw: Pw.optional(), portalToken: z.string().max(100).optional(), publicRead: z.boolean().default(false), systemId: z.string().uuid(),
     part: z.enum(["overview", "chart", "devices", "alarms"]),
     range: z.enum(["day", "month", "year", "total"]).default("day"),
     date: z.string().regex(/^(\d{4}(-\d{2}(-\d{2})?)?)?$/).default(""),
@@ -126,7 +126,12 @@ export const stationView = createServerFn({ method: "POST" })
     const { supabaseAdmin: db } = await import("@/lib/db.server");
     const { data: sys } = await db.from("monitored_systems").select("brand, station_id, customer_phone, active").eq("id", data.systemId).maybeSingle();
     if (!sys) throw new Error("المنظومة غير موجودة");
-    if (data.publicRead) { if (!sys.active) throw new Error("غير مصرح"); }
+    if (data.portalToken) {
+      const { authorizedPortal } = await import("./station-portal.server");
+      const { system } = await authorizedPortal(data.portalToken);
+      if (system.id !== data.systemId) throw new Error("غير مصرح");
+    }
+    else if (data.publicRead) { if (!sys.active) throw new Error("غير مصرح"); }
     else if (data.pw) await admin(data.pw);
     else {
       const { quoteSession } = await import("./quote-access.server");

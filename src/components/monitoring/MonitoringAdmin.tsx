@@ -10,6 +10,7 @@ import { useBackLayer } from "@/lib/use-back-layer";
 import { StationCustomerLink } from "./StationCustomerLink";
 import { StationView } from "./station/StationView";
 import { StationDisplay } from "./station/StationDisplay";
+import { StationPortalShare } from "./StationPortalShare";
 
 import { stationText } from "./station/station-units";
 import actesDefault from "@/assets/actes-station-default.png.asset.json";
@@ -95,6 +96,7 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
         <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><StationMark name={sel.customer_name || sel.station_id} brand={sel.brand === "deye" ? "deye" : "solis"} size="lg" /><h2 className="min-w-0 break-words font-bold">{sel.customer_name || sel.customer_phone}</h2></div><Button variant="ghost" className="shrink-0" onClick={closeStation}>إغلاق</Button></div>
         <StationView brand={sel.brand === "deye" ? "deye" : "solis"} systemId={sel.id} pw={pw} publicRead={readOnly} name={sel.customer_name || sel.station_id} customer={sel.customer_phone || undefined} tariff={Number(sel.tariff_per_kwh)} expectedDaily={sel.expected_daily_kwh == null ? null : Number(sel.expected_daily_kwh)} />
         {!readOnly && <StationCustomerLink key={sel.id} pw={pw} system={sel} onSaved={() => { void q.refetch(); }} />}
+        {!readOnly && <StationPortalShare key={`portal:${sel.id}`} pw={pw} systemId={sel.id} phone={sel.customer_phone} />}
         {!readOnly && <Button variant="destructive" onClick={() => { if (confirm("إلغاء ربط هذه المنظومة؟")) del.mutate(sel.id); }}>إلغاء الربط</Button>}
       </div></StationDisplay>
     </div>}

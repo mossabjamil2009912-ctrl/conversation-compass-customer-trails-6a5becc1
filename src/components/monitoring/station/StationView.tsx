@@ -31,14 +31,14 @@ const C = { pv: "var(--flow-solar)", load: "var(--flow-load)", grid: "var(--flow
 const STATE: Record<number, { t: string; c: string }> = { 1: { t: "متصلة", c: "bg-primary/10 text-primary" }, 2: { t: "غير متصلة", c: "bg-muted text-muted-foreground" }, 3: { t: "تنبيه", c: "bg-orange-500/10 text-orange-600" } };
 
 /** SolisCloud-equivalent station screen in the ACTES identity. `pw` absent = customer read-only. */
-export function StationView({ systemId, pw, name, expectedDaily, customer, publicRead = false, brand = "solis" }: { brand?: "solis" | "deye"; systemId: string; pw?: string; name: string; expectedDaily: number | null; tariff: number; customer?: string | undefined; publicRead?: boolean }) {
+export function StationView({ systemId, pw, name, expectedDaily, customer, publicRead = false, brand = "solis", portalToken, serviceAction }: { brand?: "solis" | "deye"; systemId: string; pw?: string; name: string; expectedDaily: number | null; tariff: number; customer?: string | undefined; publicRead?: boolean; portalToken?: string; serviceAction?: React.ReactNode }) {
   const source = brand === "deye" ? "Deye Cloud" : "SolisCloud";
   const [tab, setTab] = useState<Tab>("overview");
   useBackLayer(tab !== "overview", () => setTab("overview"));
   const fn = useServerFn(stationView);
-  const cacheId = publicRead ? `public:${systemId}` : systemId;
-  const get = (part: "overview" | "chart" | "devices" | "alarms", range: Range = "day", date = "") => fn({ data: { pw, publicRead, systemId, part, range, date } });
-  const ov = useQuery({ queryKey: ["st-ov", systemId, publicRead], queryFn: () => get("overview"), refetchInterval: 60_000, staleTime: 30_000 });
+  const cacheId = portalToken ? `portal:${portalToken}:${systemId}` : publicRead ? `public:${systemId}` : systemId;
+  const get = (part: "overview" | "chart" | "devices" | "alarms", range: Range = "day", date = "") => fn({ data: { pw, ...(portalToken ? { portalToken } : {}), publicRead, systemId, part, range, date } });
+  const ov = useQuery({ queryKey: ["st-ov", cacheId], queryFn: () => get("overview"), refetchInterval: 60_000, staleTime: 30_000 });
   const overview = ov.data?.ok ? ov.data.overview : undefined;
   const stationName = name.trim() || overview?.name || "—";
   const o = overview ? { ...overview, name: stationName, address: stationAddress(systemId, overview.address) } : undefined;
@@ -64,11 +64,11 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
         {openAl.length ? openAl.map((a, i) => <p key={i}>• {alarmAr(a.msg)}{a.device ? <span className="text-muted-foreground" dir="ltr"> · {a.device}</span> : null}</p>) : <p>• المحطة في حالة تنبيه في {source} دون تفاصيل إضافية</p>}
       </div>}
       <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist">
-        {TABS.map((t) => <Button variant="ghost" size="sm" key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)} className={`shrink-0 border-b-2 px-3 py-1.5 text-xs font-bold ${tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>{t.l}</Button>)}
+        {TABS.filter(t => !portalToken || ["overview", "charts", "battery", "alarms"].includes(t.id)).map((t) => <Button variant="ghost" size="sm" key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)} className={`shrink-0 border-b-2 px-3 py-1.5 text-xs font-bold ${tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>{t.l}</Button>)}
       </div>
     </div>
-    <div className="flex justify-end"><Button variant="outline" size="sm" disabled={!o} onClick={() => { if (o) setReport({ o, alarms: openAl.map(a => ({ message: alarmAr(a.msg), level: a.level })), alarmsKnown: al.data?.ok === true }); }}><FileText className="h-4 w-4" />تقرير المحطة</Button></div>
-    {report && <StationReport {...report} devices={dev.data?.ok ? dev.data.devices ?? [] : []} devicesKnown={dev.data?.ok === true} source={source} onClose={() => setReport(null)} />}
+    <div className="flex flex-wrap justify-end gap-2"><Button variant={portalToken ? "default" : "outline"} size="sm" disabled={!o} onClick={() => { if (o) setReport({ o, alarms: openAl.map(a => ({ message: alarmAr(a.msg), level: a.level })), alarmsKnown: al.data?.ok === true }); }}><FileText className="h-4 w-4" />{portalToken ? "تحميل تقرير اليوم" : "تقرير المحطة"}</Button>{serviceAction}</div>
+    {report && <StationReport {...report} autoDownload={Boolean(portalToken)} devices={dev.data?.ok ? dev.data.devices ?? [] : []} devicesKnown={dev.data?.ok === true} source={source} onClose={() => setReport(null)} />}
     {ov.isLoading ? <p role="status" className="text-sm text-muted-foreground">جارٍ التحميل...</p> : ov.data && !ov.data.ok ? <p role="alert" className="text-sm text-destructive">{ov.data.error}</p> : ov.isError ? <p role="alert" className="text-sm text-destructive">تعذر التحميل</p> : o && <>
       {tab === "overview" && <><Overview o={o} source={source} alarm={openAl[0] ? { message: alarmAr(openAl.reduce((highest, a) => a.level > highest.level ? a : highest, openAl[0]).msg), level: danger ? 3 : openAl[0].level } : undefined} alarmsKnown={al.data?.ok === true} /><InverterReadings devices={dev.data?.ok ? dev.data.devices ?? [] : []} source={source} known={dev.data?.ok === true} /></>}
       {tab === "charts" && <Charts get={get} id={cacheId} />}

@@ -20,6 +20,7 @@ import { Route as ActsAddRouteImport } from './routes/acts_.add'
 import { Route as ActsJoinRouteImport } from './routes/acts_.join'
 import { Route as RCodeRouteImport } from './routes/r/$code'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as StationTokenRouteImport } from './routes/station.$token'
 import { Route as ActsRateTokenRouteImport } from './routes/acts.rate.$token'
 import { Route as ApiPublicActsBridgeRouteImport } from './routes/api/public/acts-bridge'
 import { Route as ApiPublicAppVersionRouteImport } from './routes/api/public/app-version'
@@ -100,6 +101,11 @@ const RCodeRoute = RCodeRouteImport.update({
 const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StationTokenRoute = StationTokenRouteImport.update({
+  id: '/station/$token',
+  path: '/station/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActsRateTokenRoute = ActsRateTokenRouteImport.update({
@@ -252,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/acts/join': typeof ActsJoinRoute
   '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
   '/acts/': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/acts/join': typeof ActsJoinRoute
   '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
   '/acts': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/acts_/join': typeof ActsJoinRoute
   '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
   '/acts/': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
@@ -371,6 +380,7 @@ export interface FileRouteTypes {
     | '/acts/join'
     | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
     | '/acts/'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/acts/join'
     | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
     | '/acts'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
@@ -448,6 +459,7 @@ export interface FileRouteTypes {
     | '/acts_/join'
     | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
     | '/acts/'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
@@ -488,6 +500,7 @@ export interface RootRouteChildren {
   ActsJoinRoute: typeof ActsJoinRoute
   RCodeRoute: typeof RCodeRoute
   SCodeRoute: typeof SCodeRoute
+  StationTokenRoute: typeof StationTokenRoute
   ApiPublicActsBridgeRoute: typeof ApiPublicActsBridgeRoute
   ApiPublicAppVersionRoute: typeof ApiPublicAppVersionRoute
   ApiPublicAssistantSpeechRoute: typeof ApiPublicAssistantSpeechRoute
@@ -592,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/s/$code'
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/station/$token': {
+      id: '/station/$token'
+      path: '/station/$token'
+      fullPath: '/station/$token'
+      preLoaderRoute: typeof StationTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/acts/rate/$token': {
@@ -802,6 +822,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActsJoinRoute: ActsJoinRoute,
   RCodeRoute: RCodeRoute,
   SCodeRoute: SCodeRoute,
+  StationTokenRoute: StationTokenRoute,
   ApiPublicActsBridgeRoute: ApiPublicActsBridgeRoute,
   ApiPublicAppVersionRoute: ApiPublicAppVersionRoute,
   ApiPublicAssistantSpeechRoute: ApiPublicAssistantSpeechRoute,

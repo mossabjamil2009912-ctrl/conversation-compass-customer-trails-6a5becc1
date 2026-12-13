@@ -6,7 +6,7 @@ import { FileActions } from "@/components/FileActions";
 import { HtmlZoomView } from "@/components/HtmlZoomView";
 import { stationState } from "@/lib/telemetry/alerts";
 import { useBackLayer } from "@/lib/use-back-layer";
-import { pdfBlob } from "@/lib/file-share";
+import { downloadBlob, pdfBlob } from "@/lib/file-share";
 import type { Device, StationOverview } from "@/lib/telemetry/solis.server";
 import { PowerFlow } from "./PowerFlow";
 import { InverterReadings } from "./InverterReadings";
@@ -62,7 +62,7 @@ function reportCss() {
 }
 
 const EMPTY_DEVICES: Device[] = [];
-export function StationReport({ o, devices = EMPTY_DEVICES, devicesKnown = false, alarms, alarmsKnown, onClose, source = "SolisCloud" }: { source?: string; devices?: Device[]; devicesKnown?: boolean; o: StationOverview; alarms: Alarm[]; alarmsKnown: boolean; onClose: () => void }) {
+export function StationReport({ o, devices = EMPTY_DEVICES, devicesKnown = false, alarms, alarmsKnown, onClose, source = "SolisCloud", autoDownload = false }: { source?: string; devices?: Device[]; devicesKnown?: boolean; o: StationOverview; alarms: Alarm[]; alarmsKnown: boolean; onClose: () => void; autoDownload?: boolean }) {
   useBackLayer(true, onClose);
   const [file, setFile] = useState<{ blob: Blob; url: string } | null>(null);
   const [error, setError] = useState("");
@@ -79,10 +79,11 @@ export function StationReport({ o, devices = EMPTY_DEVICES, devicesKnown = false
         const blob = pdfBlob(await vectorFlowPdf(pdfHtml, { width: 840, root: ".station-report", breakAt: ".report-block", mx: 8, my: 8, singlePage: true, watermark: false }));
         if (dead) return;
         url = URL.createObjectURL(blob); setFile({ blob, url });
+        if (autoDownload) downloadBlob(blob, `تقرير ${o.name.replace(/[\\/]/g, "-")}.pdf`);
       } catch { if (!dead) setError("تعذر تجهيز التقرير، أغلق النافذة وأعد المحاولة"); }
     })();
     return () => { dead = true; if (url) URL.revokeObjectURL(url); };
-  }, [o, devices, devicesKnown, alarms, alarmsKnown, source]);
+  }, [o, devices, devicesKnown, alarms, alarmsKnown, source, autoDownload]);
   return <div className="fixed inset-0 z-[70] flex flex-col bg-background" dir="rtl" role="dialog" aria-modal="true" aria-label="تقرير المحطة">
     <div className="flex items-center justify-between gap-2 border-b border-border p-3"><h2 className="text-sm font-bold">تقرير المحطة</h2><Button variant="ghost" size="icon" aria-label="إغلاق التقرير" onClick={onClose}><X className="h-5 w-5" /></Button></div>
     {preview ? <HtmlZoomView title="تقرير حالة المنظومة" html={preview} /> : <div className="grid flex-1 place-items-center p-4" role="status">{error || "جارٍ تجهيز تقرير المحطة..."}</div>}
