@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, ArrowRight, Archive, Settings, Users } from "lucide-react";
+import { ArrowRight, Archive, Settings, Users } from "lucide-react";
 import { MonitoringAdmin } from "@/components/monitoring/MonitoringAdmin";
 import { Button } from "@/components/ui/button";
 import { CustomerExperience } from "@/components/CustomerExperience";
@@ -14,7 +14,6 @@ const items: { k: HubView; l: string; i: typeof Users }[] = [
   { k: "customerQuotes", l: "إرشيف عروض العملاء", i: Archive },
   { k: "customerSettings", l: "إعدادات مسار العملاء", i: Settings },
   { k: "team", l: "فريق الإدارة", i: Users },
-  { k: "monitoring", l: "متابعة محطات العملاء", i: Activity },
 ];
 
 /** «إدارة المسارات» after the administrator password: archives, customer-path settings and the team. */
@@ -24,7 +23,7 @@ export function PathsHub({ pw, onBack }: { pw: string; onBack: () => void }) {
   const [edit, setEdit] = useState(false);
   const page = view === "customerQuotes" || view === "customerSettings" || view === "monitoring";
   useBackLayer(page, () => setView(null));
-  const title = view ? items.find(x => x.k === view)!.l : "إدارة المسارات";
+  const title = view === "monitoring" ? "متابعة محطات العملاء" : view ? items.find(x => x.k === view)!.l : "إدارة المسارات";
   return <div dir="rtl" className="flex min-h-screen flex-col bg-background lg:h-screen">
     <header className="flex items-center justify-between gap-2 border-b border-border p-3">
       <Button variant="ghost" size="icon" aria-label="الرجوع" className="ms-[2cm]" onClick={page ? () => setView(null) : onBack}><ArrowRight /></Button>

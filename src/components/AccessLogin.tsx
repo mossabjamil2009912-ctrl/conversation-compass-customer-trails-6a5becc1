@@ -13,7 +13,7 @@ import { markCustomerPathFromApp } from "@/lib/customer-path";
 import { useBackLayer } from "@/lib/use-back-layer";
 import { MonitoringAdmin } from "@/components/monitoring/MonitoringAdmin";
 
-const HUB_ITEMS: [string, string][] = [["adminQuotes", "إرشيف عروض الإدارة"], ["customerQuotes", "إرشيف عروض العملاء"], ["team", "فريق الإدارة"], ["customerSettings", "إعدادات مسار العملاء"], ["monitoring", "متابعة محطات العملاء"]];
+const HUB_ITEMS: [string, string][] = [["adminQuotes", "إرشيف عروض الإدارة"], ["customerQuotes", "إرشيف عروض العملاء"], ["team", "فريق الإدارة"], ["customerSettings", "إعدادات مسار العملاء"]];
 const PATH_CARD_CLASS = "h-12 min-w-0 justify-start gap-2 whitespace-normal px-3 py-2 text-xs leading-4 text-start";
 
 export function AccessLogin({ onOk, directTitle }: { onOk: (mode: "user" | "admin", password: string, section: CrmSection) => void; directTitle?: string }) {
@@ -112,8 +112,8 @@ export function AccessLogin({ onOk, directTitle }: { onOk: (mode: "user" | "admi
         <Button variant="outline" className={PATH_CARD_CLASS} onClick={() => { setUserPath('admin'); setHubView(null); }}><User className="text-primary" /><span>مسار الإدارة</span></Button>
         <Button variant="outline" className={PATH_CARD_CLASS} asChild><Link to="/customer" onClick={markCustomerPathFromApp}><Users className="text-primary" /><span>مسار العملاء</span></Link></Button>
         {HUB_ITEMS.map(([k, l]) => {
-          const Icon = k === 'monitoring' ? Activity : k === 'team' ? Users : k === 'customerSettings' ? Settings : Archive;
-          return <Button key={k} variant="outline" className={PATH_CARD_CLASS} onClick={() => { if (k === 'monitoring') { void openMonitoring(); return; } setHubView(k); setUserPath(null); setError(''); }}><Icon className="text-muted-foreground" /><span>{l}</span></Button>;
+          const Icon = k === 'team' ? Users : k === 'customerSettings' ? Settings : Archive;
+          return <Button key={k} variant="outline" className={PATH_CARD_CLASS} onClick={() => { setHubView(k); setUserPath(null); setError(''); }}><Icon className="text-muted-foreground" /><span>{l}</span></Button>;
         })}
       </div>}
       {section === 'user' && userPath === 'admin' && !busy && <UserLoginForm onOk={() => onOk('user', '', 'user')} />}
