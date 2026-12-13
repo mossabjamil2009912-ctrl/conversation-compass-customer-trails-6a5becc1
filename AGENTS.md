@@ -48,4 +48,5 @@ use the editor.
 - Keep the monitoring entry button on the main screen only, not in either Paths Hub menu, to avoid duplicate navigation; preserve restored views and access checks.
 - Use the shared stationState classifier for list and assistant saved snapshots; summarize every authorized station with timestamps, bound database concurrency, and reserve vendor lookups for one explicitly named station with saved-data fallback.
 - Keep station reports in a single-page layout with an animated HTML preview and static directional arrows in PDF; use the optional single-page export mode only for station reports, preserving quotation pagination.
-- Limit station report content to operational readings and condition; omit environmental and financial metrics to keep the customer focused on system performance.
+- Limit station screens and reports to operational readings and condition; omit environmental and financial metrics to keep the customer focused on system performance.
+- Share per-inverter readings between station overview and report, preserving provider power semantics and unavailable battery counts; Deye device power is PV while Solis device power is AC output.

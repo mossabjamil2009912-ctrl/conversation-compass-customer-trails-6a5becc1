@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChevronLeft, ChevronRight, Leaf, Trees, Wallet, RefreshCw, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, FileText } from "lucide-react";
 import logo from "@/assets/actes-logo.png";
 import { stationView } from "@/lib/monitoring.functions";
 import type { StationOverview } from "@/lib/telemetry/solis.server";
@@ -10,6 +10,7 @@ import { useBackLayer } from "@/lib/use-back-layer";
 import { PowerFlow } from "./PowerFlow";
 import { Button } from "@/components/ui/button";
 import { StationReport } from "./StationReport";
+import { InverterReadings } from "./InverterReadings";
 import { compareProduction, measuredTotal, sourceAnalysis } from "./station-analytics";
 import { alarmAr, shiftDate, stationAddress, todayFor, type Range } from "./station-utils";
 
@@ -38,6 +39,7 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
   const stationName = name.trim() || overview?.name || "—";
   const o = overview ? { ...overview, name: stationName, address: stationAddress(systemId, overview.address) } : undefined;
   const al = useQuery({ queryKey: ["st-al", cacheId], queryFn: () => get("alarms"), refetchInterval: 60_000, staleTime: 30_000 });
+  const dev = useQuery({ queryKey: ["st-dev", cacheId], queryFn: () => get("devices"), refetchInterval: 300_000, staleTime: 60_000 });
   const openAl = (al.data?.ok ? al.data.alarms ?? [] : []).filter((a) => a.open);
   const supplied = isLoadSupplied(o?.loadKw, o?.updatedAt);
   const danger = !supplied && openAl.some((a) => a.level >= 3);
@@ -62,9 +64,9 @@ export function StationView({ systemId, pw, name, expectedDaily, customer, publi
       </div>
     </div>
     <div className="flex justify-end"><Button variant="outline" size="sm" disabled={!o} onClick={() => { if (o) setReport({ o, alarms: openAl.map(a => ({ message: alarmAr(a.msg), level: a.level })), alarmsKnown: al.data?.ok === true }); }}><FileText className="h-4 w-4" />تقرير المحطة</Button></div>
-    {report && <StationReport {...report} source={source} onClose={() => setReport(null)} />}
+    {report && <StationReport {...report} devices={dev.data?.ok ? dev.data.devices ?? [] : []} devicesKnown={dev.data?.ok === true} source={source} onClose={() => setReport(null)} />}
     {ov.isLoading ? <p role="status" className="text-sm text-muted-foreground">جارٍ التحميل...</p> : ov.data && !ov.data.ok ? <p role="alert" className="text-sm text-destructive">{ov.data.error}</p> : ov.isError ? <p role="alert" className="text-sm text-destructive">تعذر التحميل</p> : o && <>
-      {tab === "overview" && <Overview o={o} source={source} alarm={openAl[0] ? { message: alarmAr(openAl.reduce((highest, a) => a.level > highest.level ? a : highest, openAl[0]).msg), level: danger ? 3 : openAl[0].level } : undefined} alarmsKnown={al.data?.ok === true} />}
+      {tab === "overview" && <><Overview o={o} source={source} alarm={openAl[0] ? { message: alarmAr(openAl.reduce((highest, a) => a.level > highest.level ? a : highest, openAl[0]).msg), level: danger ? 3 : openAl[0].level } : undefined} alarmsKnown={al.data?.ok === true} /><InverterReadings devices={dev.data?.ok ? dev.data.devices ?? [] : []} source={source} known={dev.data?.ok === true} /></>}
       {tab === "charts" && <Charts get={get} id={cacheId} />}
       {tab === "devices" && <Devices get={get} id={cacheId} only="all" />}
       {tab === "battery" && <><BatteryDay get={get} id={cacheId} /><Devices get={get} id={cacheId} only="battery" /></>}
@@ -85,19 +87,18 @@ function Stat({ l, v, u, icon }: { l: string; v: string; u?: string; icon?: Reac
 }
 const G = "grid grid-cols-3 gap-1.5 sm:grid-cols-4";
 function Overview({ o, alarm, alarmsKnown, source }: { source: string; o: O; alarm: { message: string; level: number } | undefined; alarmsKnown: boolean }) {
-  const cur = o.currency || "";
   return <div className="grid gap-4">
     <PowerFlow source={source} updatedAt={o.updatedAt} pvKw={o.powerKw} loadKw={o.loadKw} gridKw={o.gridKw} batteryKw={o.batteryKw} genKw={o.genKw} soc={o.soc} state={o.state} alarm={alarm} alarmsKnown={alarmsKnown} />
+    <Section t="القراءة الحالية للمنظومة"><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="قدرة الألواح الآن" {...stationValue(o.powerKw, "kW")} /><Stat l="القدرة المغذية للأحمال الآن" {...stationValue(o.loadKw, "kW")} />
+      <Stat l="إنتاج الألواح اليوم" {...stationValue(o.dayKwh, "kWh")} /><Stat l="شحن البطارية الآن" {...stationValue(o.soc, "%")} />
+    </div><p className="text-[10px] text-muted-foreground">القدرة اللحظية بالكيلوواط؛ إنتاج اليوم طاقة متراكمة بالكيلوواط ساعة. القيم تخص وقت آخر قراءة، وليست بثاً مباشراً.</p></Section>
     <Section t="الإنتاج"><div className="flow-production grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Stat l="اليوم" {...stationValue(o.dayKwh, "kWh")} /><Stat l="الشهر" {...stationValue(o.monthKwh, "kWh")} /><Stat l="السنة" {...stationValue(o.yearKwh, "kWh")} /><Stat l="الإجمالي" {...stationValue(o.totalKwh, "kWh")} />
     </div></Section>
     <Section t="اليوم"><div className={G}>
       <Stat l="الاستهلاك" {...stationValue(o.dayLoadKwh, "kWh")} /><Stat l="شراء من الشبكة" {...stationValue(o.dayGridBuyKwh, "kWh")} /><Stat l="تصدير للشبكة" {...stationValue(o.dayGridSellKwh, "kWh")} />
       <Stat l="شحن البطارية" {...stationValue(o.dayBatChargeKwh, "kWh")} /><Stat l="تفريغ البطارية" {...stationValue(o.dayBatDischargeKwh, "kWh")} /><Stat l="سعة البطارية" {...stationValue(o.batteryCapacityKwh, "kWh")} />
-    </div></Section>
-    <Section t="البيئة والدخل"><div className={G}>
-      <Stat icon={<Leaf className="h-3 w-3" />} l="تجنّب CO₂" v={f(o.co2Ton, 1)} u="طن" /><Stat icon={<Trees className="h-3 w-3" />} l="أشجار مكافئة" v={f(o.trees, 0)} />
-      <Stat icon={<Wallet className="h-3 w-3" />} l="دخل الشهر" v={f(o.monthIncome, 0)} u={cur} /><Stat icon={<Wallet className="h-3 w-3" />} l="الدخل الكلي" v={f(o.totalIncome, 0)} u={cur} />
     </div></Section>
   </div>;
 }
