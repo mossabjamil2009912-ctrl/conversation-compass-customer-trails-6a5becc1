@@ -2,13 +2,17 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChevronLeft, ChevronRight, RefreshCw, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, FileText, CalendarIcon } from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { ar } from "date-fns/locale";
 import logo from "@/assets/actes-logo.png";
 import { stationView } from "@/lib/monitoring.functions";
 import type { StationOverview } from "@/lib/telemetry/solis.server";
 import { useBackLayer } from "@/lib/use-back-layer";
 import { PowerFlow } from "./PowerFlow";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StationReport } from "./StationReport";
 import { InverterReadings } from "./InverterReadings";
 import { compareProduction, measuredTotal, sourceAnalysis } from "./station-analytics";
@@ -109,6 +113,7 @@ function Charts({ get, id }: { get: Get; id: string }) {
   const q = useQuery({ queryKey: ["st-ch", id, range, date], queryFn: () => get("chart", range, range === "total" ? "" : date) });
   const pts = q.data?.ok ? q.data.chart ?? [] : [];
   const [compare, setCompare] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const previousDate = shiftDate("day", date, -1);
   const previous = useQuery({ queryKey: ["st-ch", id, "day", previousDate], queryFn: () => get("chart", "day", previousDate), enabled: compare && range === "day" });
   const previousPoints = previous.data?.ok ? previous.data.chart ?? [] : [];
@@ -121,7 +126,14 @@ function Charts({ get, id }: { get: Get; id: string }) {
     <div className="grid grid-cols-3 gap-1">{(["day", "month", "year"] as const).map((r) => <Button variant="ghost" key={r} type="button" onClick={() => pick(r)} className={`rounded-md py-1 text-xs font-bold ${range === r ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{{ day: "يوم", month: "شهر", year: "سنة" }[r]}</Button>)}</div>
     {range !== "total" && <div className="flex items-center justify-between gap-2">
       <Button variant="ghost" size="sm" type="button" aria-label="السابق" onClick={() => setDate(shiftDate(range, date, -1))} className="rounded-full p-2 hover:bg-muted"><ChevronRight className="h-5 w-5" /></Button>
-      <input aria-label="التاريخ" type={range === "day" ? "date" : range === "month" ? "month" : "number"} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm" dir="ltr" />
+      {range === "day" ? <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+        <PopoverTrigger asChild><Button variant="outline" type="button" aria-label="التاريخ" className="h-9 min-w-0 gap-2 px-3 font-normal">
+          <CalendarIcon className="h-4 w-4 shrink-0" /><span dir="rtl" className="whitespace-nowrap [unicode-bidi:isolate]">{format(parseISO(date), "d MMMM yyyy", { locale: ar })}</span>
+        </Button></PopoverTrigger>
+        <PopoverContent aria-label="اختيار التاريخ" dir="rtl" className="pointer-events-auto w-auto max-w-[calc(100vw-2rem)] p-0" align="center">
+          <Calendar mode="single" locale={ar} dir="rtl" selected={parseISO(date)} defaultMonth={parseISO(date)} onSelect={(selected) => { if (selected) { setDate(format(selected, "yyyy-MM-dd")); setCalendarOpen(false); } }} className="pointer-events-auto" />
+        </PopoverContent>
+      </Popover> : <input aria-label="التاريخ" type={range === "month" ? "month" : "number"} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm [unicode-bidi:isolate]" dir="ltr" />}
       <Button variant="ghost" size="sm" type="button" aria-label="التالي" onClick={() => setDate(shiftDate(range, date, 1))} className="rounded-full p-2 hover:bg-muted"><ChevronLeft className="h-5 w-5" /></Button>
     </div>}
     <div className="flex flex-wrap gap-1">{(Object.keys(show) as (keyof typeof show)[]).filter((k) => range === "day" || k !== "gen").map((k) => <Button variant="ghost" size="sm" key={k} type="button" aria-pressed={show[k]} onClick={() => setShow({ ...show, [k]: !show[k] })} className={`rounded-full border px-2 py-0.5 text-xs ${show[k] ? "border-primary" : "border-border opacity-50"}`}><span className="me-1 inline-block h-2 w-2 rounded-full" style={{ background: C[k] }} />{L[k]}</Button>)}</div>
