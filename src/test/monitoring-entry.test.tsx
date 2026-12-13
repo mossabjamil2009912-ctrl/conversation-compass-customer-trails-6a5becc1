@@ -9,6 +9,33 @@ vi.mock("@/lib/monitoring.functions", () => ({ publicSystems: api.public, adminS
 vi.mock("@/lib/use-back-layer", () => ({ useBackLayer: () => {} }));
 vi.mock("@/components/monitoring/station/StationView", () => ({ StationView: () => null }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("orders station names alphabetically across brands, status lists and search results", async () => {
+ const ts = new Date().toISOString();
+ api.public.mockResolvedValue({
+  systems: [
+   { id: "z", customer_name: "محطة زيد", brand: "solis", last_seen_at: ts },
+   { id: "b", customer_name: "محطة بلال", brand: "deye", last_seen_at: ts },
+   { id: "a", customer_name: "محطة أحمد", brand: "solis", last_seen_at: ts },
+   { id: "oz", customer_name: "متوقفة زيد", brand: "solis", last_seen_at: null },
+   { id: "oa", customer_name: "متوقفة أحمد", brand: "deye", last_seen_at: null },
+  ].map(s => ({ ...s, customer_phone: "", station_id: s.id })),
+  latest: [], days: [], alerts: [],
+ });
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><MonitoringAdmin pw="" readOnly /></QueryClientProvider>);
+ const names = () => screen.getAllByRole("img", { name: /^شعار / }).map(img => img.getAttribute("alt")?.replace("شعار ", ""));
+ await screen.findByRole("button", { name: /محطة أحمد/ });
+ expect(names()).toEqual(["محطة أحمد", "محطة بلال", "محطة زيد"]);
+ fireEvent.click(screen.getByRole("button", { name: "Solis" }));
+ expect(names()).toEqual(["محطة أحمد", "محطة زيد"]);
+ fireEvent.click(screen.getByRole("button", { name: "All" }));
+ fireEvent.change(screen.getByRole("textbox", { name: "بحث" }), { target: { value: "محطة" } });
+ expect(names()).toEqual(["محطة أحمد", "محطة بلال", "محطة زيد"]);
+ fireEvent.change(screen.getByRole("textbox", { name: "بحث" }), { target: { value: "" } });
+ fireEvent.click(screen.getByRole("button", { name: /^متوقفة/ }));
+ expect(names()).toEqual(["متوقفة أحمد", "متوقفة زيد"]);
+ client.clear();
+});
 it("keeps stations with supplied loads in the working list despite grid faults or zero solar generation", async () => {
  const ts = new Date().toISOString();
  api.public.mockResolvedValue({

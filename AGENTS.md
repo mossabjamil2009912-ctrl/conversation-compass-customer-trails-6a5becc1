@@ -41,5 +41,6 @@ use the editor.
 - Keep station frame glow in shared CSS using brand tokens and respect reduced motion; animate only the border and shadow to preserve logo appearance and layout.
 
 - Keep brand selection inline above the monitoring list, with a combined All view; switching brands must not require a separate selection screen.
+- Sort monitoring lists by their displayed station name using Arabic-aware comparison after filtering, so every view keeps the owner's alphabetical order.
 
 - Use the shared station-working style for operational status labels, independent of application and inverter brand colors, so working stations remain visibly green.

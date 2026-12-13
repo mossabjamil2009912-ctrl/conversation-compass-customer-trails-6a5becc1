@@ -50,7 +50,7 @@ export function MonitoringAdmin({ pw, readOnly = false }: { pw: string; readOnly
   };
   const warnOf = (id: string) => (d?.alerts ?? []).some((a) => a.system_id === id && !isCriticalAlert(a.kind));
   const label: Record<Filter, string> = { all: "الكل", ok: "تعمل", alert: "تنبيه", offline: "غير متصلة" };
-  const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && (brandF === null || s.brand === brandF) && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => Number(stateOf(a.id, a.last_seen_at) === "offline") - Number(stateOf(b.id, b.last_seen_at) === "offline"));
+  const rows = (d?.systems ?? []).filter((s) => (filter === "all" ? stateOf(s.id, s.last_seen_at) === "ok" : stateOf(s.id, s.last_seen_at) === filter) && (brandF === null || s.brand === brandF) && (!search || `${s.customer_name} ${s.customer_phone} ${s.station_id}`.includes(search.trim()))).sort((a, b) => (a.customer_name || a.customer_phone || a.station_id).trim().localeCompare((b.customer_name || b.customer_phone || b.station_id).trim(), "ar", { numeric: true, sensitivity: "base" }));
   const bs = (d?.systems ?? []).filter((s) => brandF === null || s.brand === brandF);
   const totalDay = measuredTotal(bs.map(s => d?.latest.find(r => r.system_id === s.id)?.day_pv_kwh));
   const value = stationText;
