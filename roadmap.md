@@ -5,7 +5,8 @@
 
 ## New workspace connections
 - [x] Reconnected GitHub API after the latest workspace move; verified the linked account with a successful access check. This does not configure Git sync.
-- [ ] Connect n8n in the new workspace: connection card declined; awaiting user authorization. Do not activate workflows or send messages.
+- [x] Connected n8n afresh in the latest workspace and verified read access; no workflows were run, activated or changed.
+- [ ] Connect Firebase Cloud Messaging in the latest workspace: connection card declined; awaiting user authorization.
 
 ## تصحيح تنبيه المحطات
 - [x] استبعاد المحطات ذات الحمل المتغذي من قائمة التنبيه؛ نجحت اختبارات التنبيه والرسائل والقائمة الفعلية على الكمبيوتر والهاتف.
