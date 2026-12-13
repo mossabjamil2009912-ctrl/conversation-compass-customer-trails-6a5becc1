@@ -439,17 +439,18 @@ body:has(.energy-flow) .app-watermark img { opacity: calc(var(--watermark-opacit
 
 /* Shared station brand roles distinguish brands without changing status/source colors. */
 :root {
-  --station-solis-primary: oklch(0.55 0.16 48);
-  --station-solis-soft: oklch(0.96 0.025 48);
-  --station-solis-line: oklch(0.73 0.14 48);
+  /* Sampled from the Solis wordmark served by solisinverters.com. */
+  --station-solis-primary: #ef8321;
+  --station-solis-soft: color-mix(in srgb, var(--station-solis-primary) 8%, white);
+  --station-solis-line: color-mix(in srgb, var(--station-solis-primary) 65%, white);
   --station-deye-primary: oklch(0.5 0.19 255);
   --station-deye-soft: oklch(0.96 0.02 255);
   --station-deye-line: oklch(0.72 0.12 255);
 }
 .dark {
-  --station-solis-primary: oklch(0.78 0.15 48);
-  --station-solis-soft: oklch(0.27 0.04 48);
-  --station-solis-line: oklch(0.55 0.12 48);
+  --station-solis-primary: #ef8321;
+  --station-solis-soft: color-mix(in srgb, var(--station-solis-primary) 15%, #171717);
+  --station-solis-line: color-mix(in srgb, var(--station-solis-primary) 70%, #171717);
   --station-deye-primary: oklch(0.78 0.12 255);
   --station-deye-soft: oklch(0.27 0.04 255);
   --station-deye-line: oklch(0.5 0.12 255);
