@@ -18,7 +18,6 @@ export function InverterReadings({ devices, source, known }: { devices: Device[]
       </div>
       {d.measuredAt && <p className="mt-2 text-[10px] text-muted-foreground">وقت قراءة الجهاز · اليمن: <span dir="ltr">{new Date(d.measuredAt).toLocaleString("en-GB", { timeZone: "Asia/Aden", dateStyle: "short", timeStyle: "short" })}</span></p>}
     </article>)}</div>}
-    <p className="text-[10px] leading-5 text-muted-foreground">عدد البطاريات الفعلي لكل إنفرتر غير متاح من المصدر؛ نسبة الشحن ليست عدد البطاريات. «—» تعني قراءة غير متاحة وليست صفراً.</p>
   </section>;
 }
 
