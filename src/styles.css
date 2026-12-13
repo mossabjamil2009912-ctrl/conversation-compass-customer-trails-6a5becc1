@@ -443,17 +443,18 @@ body:has(.energy-flow) .app-watermark img { opacity: calc(var(--watermark-opacit
   --station-solis-primary: #ef8321;
   --station-solis-soft: color-mix(in srgb, var(--station-solis-primary) 8%, white);
   --station-solis-line: color-mix(in srgb, var(--station-solis-primary) 65%, white);
-  --station-deye-primary: oklch(0.5 0.19 255);
-  --station-deye-soft: oklch(0.96 0.02 255);
-  --station-deye-line: oklch(0.72 0.12 255);
+  /* Sampled from the official wordmark at deyeinverter.com. */
+  --station-deye-primary: #0859a8;
+  --station-deye-soft: color-mix(in srgb, var(--station-deye-primary) 8%, white);
+  --station-deye-line: color-mix(in srgb, var(--station-deye-primary) 65%, white);
 }
 .dark {
   --station-solis-primary: #ef8321;
   --station-solis-soft: color-mix(in srgb, var(--station-solis-primary) 15%, #171717);
   --station-solis-line: color-mix(in srgb, var(--station-solis-primary) 70%, #171717);
-  --station-deye-primary: oklch(0.78 0.12 255);
-  --station-deye-soft: oklch(0.27 0.04 255);
-  --station-deye-line: oklch(0.5 0.12 255);
+  --station-deye-primary: #0859a8;
+  --station-deye-soft: color-mix(in srgb, var(--station-deye-primary) 15%, #171717);
+  --station-deye-line: color-mix(in srgb, var(--station-deye-primary) 70%, #171717);
 }
 .station-solis { --station-brand: var(--station-solis-primary); --station-brand-soft: var(--station-solis-soft); --station-brand-line: var(--station-solis-line); }
 .station-deye { --station-brand: var(--station-deye-primary); --station-brand-soft: var(--station-deye-soft); --station-brand-line: var(--station-deye-line); }
