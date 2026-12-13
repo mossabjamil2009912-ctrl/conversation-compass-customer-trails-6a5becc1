@@ -6,7 +6,7 @@ import { batteryBand, flowDirection, flowDuration, flowNumber, flowSummary, isYe
 import { stationText } from "./station-units";
 import { isLoadSupplied } from "@/lib/telemetry/alerts";
 
-type P = FlowReadings & { updatedAt?: string | null | undefined; source?: string; state?: number | undefined; alarm?: { message: string; level: number } | undefined; alarmsKnown?: boolean | undefined };
+type P = FlowReadings & { report?: boolean; updatedAt?: string | null | undefined; source?: string; state?: number | undefined; alarm?: { message: string; level: number } | undefined; alarmsKnown?: boolean | undefined };
 const power = (v: number | null) => stationText(v == null ? null : Math.abs(v), "kW");
 
 function BatteryGauge({ soc }: { soc: number | null }) {
@@ -38,7 +38,7 @@ function InverterNode({ state, alarm, alarmsKnown, supplied }: Pick<P, "state" |
   </div>;
 }
 
-export function PowerFlow({ state, alarm, alarmsKnown, updatedAt, source = "SolisCloud", ...r }: P) {
+export function PowerFlow({ report = false, state, alarm, alarmsKnown, updatedAt, source = "SolisCloud", ...r }: P) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
   const night = now != null && isYemenNight(now);
@@ -63,8 +63,15 @@ export function PowerFlow({ state, alarm, alarmsKnown, updatedAt, source = "Soli
         const dir = flowDirection(l.k, l.v);
         const color = l.k === "grid" && dir === -1 ? "var(--flow-battery)" : `var(--flow-${l.k})`;
         return <g key={l.k}>
-          <path d={l.d} stroke={dir === 0 ? "var(--border)" : color} strokeWidth="2" strokeOpacity={dir === 0 ? 1 : .3} strokeLinecap="round" fill="none" />
+          <path d={l.d} stroke={dir === 0 ? "var(--border)" : color} strokeWidth={report ? 4 : 2} strokeOpacity={report || dir === 0 ? 1 : .3} strokeLinecap="round" fill="none" />
+          {report && dir !== 0 && (() => {
+            const [x, y] = l.k === "solar" ? [210, 142] : l.k === "battery" ? [210, 313] : l.k === "load" ? [292, 228] : l.k === "grid" ? [128, 228] : [120, 318];
+            const vertical = l.k === "solar" || l.k === "battery";
+            const d = vertical ? `M${x - 7} ${y - dir * 7}L${x} ${y + dir * 7}L${x + 7} ${y - dir * 7}` : `M${x - dir * 7} ${y - 7}L${x + dir * 7} ${y}L${x - dir * 7} ${y + 7}`;
+            return <path className="flow-direction-arrow" d={d} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />;
+          })()}
           {dir !== 0 && <>
+            {report && <g className="flow-particle"><animateMotion dur={`${flowDuration(l.v ?? 0)}s`} repeatCount="indefinite" path={l.d} rotate="auto" keyPoints={dir === -1 ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear" /><path d={dir === -1 ? "M6 -5L-2 0L6 5" : "M-6 -5L2 0L-6 5"} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" /></g>}
             {[0, 1].map(n => <circle key={n} className="flow-particle" r="2.2" fill={color}>
               <animateMotion dur={`${flowDuration(l.v ?? 0)}s`} begin={`${-n * flowDuration(l.v ?? 0) / 2}s`} repeatCount="indefinite" path={l.d} keyPoints={dir === -1 ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear" />
             </circle>)}

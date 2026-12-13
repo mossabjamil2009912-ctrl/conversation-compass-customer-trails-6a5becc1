@@ -333,14 +333,14 @@ export async function vectorPagesPdf(fullHtml: string, pageSel = ".page"): Promi
 }
 
 /** One long block (e.g. a quotation) split onto A4 pages between rows, with margins in mm. */
-export async function vectorFlowPdf(fullHtml: string, o: { width: number; root: string; breakAt: string; mx: number; my: number }): Promise<Uint8Array> {
+export async function vectorFlowPdf(fullHtml: string, o: { width: number; root: string; breakAt: string; mx: number; my: number; singlePage?: boolean; watermark?: boolean }): Promise<Uint8Array> {
   const { frame, d } = await openFrame(o.width, 1200, fullHtml);
   try {
     const root = d.querySelector(o.root) ?? d.body;
     const r = root.getBoundingClientRect();
     const mx = o.mx * MM, my = o.my * MM;
-    const s = (PW - 2 * mx) / r.width;
-    const pagePx = (PH - 2 * my) / s;
+    const s = o.singlePage ? Math.min((PW - 2 * mx) / r.width, (PH - 2 * my) / r.height) : (PW - 2 * mx) / r.width;
+    const pagePx = o.singlePage ? r.height + 1 : (PH - 2 * my) / s;
     const cuts = [...d.querySelectorAll(o.breakAt)].map((e) => e.getBoundingClientRect().bottom).sort((a, b) => a - b);
     const doc = await PDFDocument.create();
     const fonts = await embedFonts(doc);
@@ -371,7 +371,7 @@ export async function vectorFlowPdf(fullHtml: string, o: { width: number; root: 
       const tf: Tf = { s, x: (v) => mx + (v - r.left) * s, y: (v) => PH - my - (v - a) * s };
       emit(p, inBand.filter((it) => it.bottom - it.top > 40 || (txt(it) >= a && txt(it) < b)), tf, [a, b], [0, PH - my - (b - a) * s - 0.5, PW, (b - a) * s + 1]);
     }
-    await stampWatermark(doc);
+    if (o.watermark !== false) await stampWatermark(doc);
     return await doc.save();
   } finally { frame.remove(); }
 }

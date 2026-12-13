@@ -47,3 +47,4 @@ use the editor.
 - Reject all-empty or undated telemetry during polling and classify stored all-empty readings as stopped; a request timestamp must never imply a working station.
 - Keep the monitoring entry button on the main screen only, not in either Paths Hub menu, to avoid duplicate navigation; preserve restored views and access checks.
 - Use the shared stationState classifier for list and assistant saved snapshots; summarize every authorized station with timestamps, bound database concurrency, and reserve vendor lookups for one explicitly named station with saved-data fallback.
+- Keep station reports in a single-page layout with an animated HTML preview and static directional arrows in PDF; use the optional single-page export mode only for station reports, preserving quotation pagination.
